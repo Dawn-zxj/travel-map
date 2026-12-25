@@ -13,6 +13,20 @@
   "areaOrder": ["城市", "郊外"],
   "endpointOrder": ["start", "end"],
   "map": {
+    "provider": "osm",
+    "coordinateSystem": "wgs84",
+    "baseLayers": {
+      "road": {
+        "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+        "maxZoom": 19,
+        "attribution": "&copy; <a href=\"https://www.openstreetmap.org/copyright\" target=\"_blank\" rel=\"noopener\">OpenStreetMap contributors</a>"
+      },
+      "satellite": {
+        "url": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+        "maxZoom": 19,
+        "attribution": "Tiles &copy; <a href=\"https://www.esri.com/\" target=\"_blank\" rel=\"noopener\">Esri</a>"
+      }
+    },
     "center": [30, 110],
     "zoom": 6,
     "minZoom": 3,

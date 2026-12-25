@@ -14,7 +14,7 @@ node scripts/build.mjs dist/other-trip.html path/to/trip.json
 
 ## 数据职责
 
-- trip.json 保存标题、日期、默认起终点、地区顺序、地图视野、聚合规则、中转规则、图例和帮助文案。
+- trip.json 保存标题、日期、默认起终点、地区顺序、地图视野、底图服务、坐标显示方式、聚合规则、中转规则、图例和帮助文案。
 - places.json 保存地点名称、地区、WGS84 坐标、类型、优先级、建议停留时间和备注。
 - routes.json 保存页面初始显示的固定路线。
 - images.json 以地点 ID 为键保存图片路径、图注、署名、许可和来源。
@@ -39,7 +39,13 @@ src/route-planner.js 不包含特定地区名称。它接收地点、选中的�
 
 页面主体逻辑位于 src/app.js，样式位于 src/styles.css。浏览器本地存储键来自 trip.json 的 storageKey。修改状态结构时需要保留旧数据迁移。
 
-地点坐标和导出数据使用 WGS84。绘制到高德地图时才转换为 GCJ-02。
+地点坐标和导出数据统一使用 WGS84。starter 默认使用 OpenStreetMap 和 Esri 的全球底图，地图显示也使用 WGS84。西藏示例在 `trip.json` 中把 `map.provider` 设为 `amap`，把 `map.coordinateSystem` 设为 `gcj02`，页面只在绘制图钉、路线和地图点击位置时转换显示坐标。其他地区可以继续使用 starter 配置，也可以在 `map.baseLayers` 中配置当地瓦片服务。
+
+## 地图服务配置
+
+`map.provider` 用于选择默认服务行为，当前内置 `osm` 和 `amap` 两种默认配置。`map.coordinateSystem` 支持 `wgs84` 和 `gcj02`。道路图和卫星图可以通过 `map.baseLayers.road`、`map.baseLayers.satellite` 自定义，单个图层需要提供 Leaflet 瓦片 URL，也可以在 `layers` 数组中叠加多个图层。自定义搜索链接放在 `map.search.urlTemplate`，可使用 `{query}`、`{lat}` 和 `{lng}` 占位符。
+
+使用国外地区时，请从 `examples/starter/trip.json` 开始，保留 `wgs84`，再按照地图服务许可替换瓦片 URL。只有使用明确要求 GCJ-02 的中国地图服务时才配置 `gcj02`。
 
 ## 验证
 

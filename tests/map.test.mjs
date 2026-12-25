@@ -175,6 +175,8 @@ await page.locator('#btnSat').click();
 await wait(3000);
 assert.equal(await page.locator('#btnSat').getAttribute('aria-pressed'), 'true');
 assert.ok(await page.locator('.leaflet-tile-loaded').count() > 0);
+const satelliteSources = await page.locator('.leaflet-tile-loaded').evaluateAll((nodes) => nodes.map((node) => node.getAttribute('src') || ''));
+assert.ok(satelliteSources.some((src) => src.includes('autonavi.com')), 'satellite layer should use the configured AMap tile service');
 await page.screenshot({ path: path.join(root, 'work', 'screenshot-satellite.png') });
 console.log('✓ satellite base layer loaded');
 

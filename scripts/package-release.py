@@ -44,6 +44,7 @@ for source, target in [
     (ROOT / "LICENSE", "LICENSE"),
     (ROOT / "docs" / "使用说明.md", "使用说明.md"),
     (ROOT / "docs" / "数据格式.md", "数据格式.md"),
+    (ROOT / "docs" / "复刻西藏示例.md", "复刻西藏示例.md"),
     (ROOT / "docs" / "图片来源与许可.md", "图片来源与许可.md"),
     (ROOT / "docs" / "architecture.md", "architecture.md"),
     (ROOT / "docs" / "publication-checklist.md", "发布前检查.md"),

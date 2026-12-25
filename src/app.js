@@ -18,6 +18,9 @@
     note: '地图点位与路程为行程规划参考，不是实时导航。',
     ...APP_CONFIG
   };
+  const MAP_CONFIG = APP_CONFIG.map && typeof APP_CONFIG.map === 'object' ? APP_CONFIG.map : {};
+  const MAP_PROVIDER = String(MAP_CONFIG.provider || '').toLowerCase();
+  const MAP_COORDINATE_SYSTEM = String(MAP_CONFIG.coordinateSystem || (MAP_PROVIDER === 'amap' ? 'gcj02' : 'wgs84')).toLowerCase();
 
   const CATEGORY = {
     must: { label: '大众必看', glyph: '★', color: '#d65a3a' },
@@ -104,8 +107,8 @@
     return Math.round(Number(value) * 1e6) / 1e6;
   }
 
-  // Gaode/AMap tiles use GCJ-02. All saved/exported coordinates remain WGS84;
-  // convert only at the display boundary so pins, routes and clicks line up.
+  // Saved and exported coordinates remain WGS84. China-specific map providers
+  // can opt into GCJ-02 at the display boundary through trip.json.
   const GCJ_PI = Math.PI;
   const GCJ_A = 6378245.0;
   const GCJ_EE = 0.00669342162296594323;
@@ -153,6 +156,14 @@
       wLng += lng - gLng;
     }
     return [wLat, wLng];
+  }
+
+  function toMapCoordinates(lat, lng) {
+    return MAP_COORDINATE_SYSTEM === 'gcj02' ? wgs84ToGcj02(lat, lng) : [lat, lng];
+  }
+
+  function fromMapCoordinates(lat, lng) {
+    return MAP_COORDINATE_SYSTEM === 'gcj02' ? gcj02ToWgs84(lat, lng) : [lat, lng];
   }
 
   function newId(prefix = 'place') {
@@ -286,51 +297,89 @@
   }
 
   function initMap() {
-    const mapConfig = APP_CONFIG.map && typeof APP_CONFIG.map === 'object' ? APP_CONFIG.map : {};
-    const configuredCenter = Array.isArray(mapConfig.center) && mapConfig.center.length >= 2
-      ? mapConfig.center.map(Number) : [];
+    const configuredCenter = Array.isArray(MAP_CONFIG.center) && MAP_CONFIG.center.length >= 2
+      ? MAP_CONFIG.center.map(Number) : [];
     const center = configuredCenter.length >= 2 && configuredCenter.every(Number.isFinite)
-      ? configuredCenter : [29.86, 92.55];
+      ? toMapCoordinates(configuredCenter[0], configuredCenter[1]) : [20, 0];
     map = L.map('map', {
       center,
-      zoom: Number(mapConfig.zoom) || 8,
-      minZoom: Number(mapConfig.minZoom) || 6,
-      maxZoom: Number(mapConfig.maxZoom) || 18,
+      zoom: Number(MAP_CONFIG.zoom) || 3,
+      minZoom: Number(MAP_CONFIG.minZoom) || 2,
+      maxZoom: Number(MAP_CONFIG.maxZoom) || 18,
       zoomControl: true,
       attributionControl: true,
-      worldCopyJump: false
+      worldCopyJump: MAP_PROVIDER !== 'amap'
     });
     activeBaseLayer = createBaseLayer('road').addTo(map);
     L.control.scale({ position: 'bottomleft', imperial: false, maxWidth: 130 }).addTo(map);
     map.on('click', (event) => {
       if (!ui.addMode) return;
       exitAddMode();
-      const [lat, lng] = gcj02ToWgs84(event.latlng.lat, event.latlng.lng);
+      const [lat, lng] = fromMapCoordinates(event.latlng.lat, event.latlng.lng);
       openEditor(null, { lat, lng });
     });
   }
 
-  function createBaseLayer(kind) {
-    const attribution = '&copy; <a href="https://www.amap.com/" target="_blank" rel="noopener">高德地图</a>';
-    if (kind === 'road') {
-      return L.tileLayer('https://webrd0{s}.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=8&x={x}&y={y}&z={z}', {
-        subdomains: ['1', '2', '3', '4'],
-        maxZoom: 18,
-        attribution
-      });
+  function defaultBaseLayers() {
+    const provider = MAP_PROVIDER || (MAP_COORDINATE_SYSTEM === 'gcj02' ? 'amap' : 'osm');
+    if (provider === 'amap') {
+      const attribution = '&copy; <a href="https://www.amap.com/" target="_blank" rel="noopener">高德地图</a>';
+      return {
+        road: {
+          url: 'https://webrd0{s}.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=8&x={x}&y={y}&z={z}',
+          subdomains: ['1', '2', '3', '4'],
+          maxZoom: 18,
+          attribution
+        },
+        satellite: {
+          layers: [
+            {
+              url: 'https://webst0{s}.is.autonavi.com/appmaptile?style=6&x={x}&y={y}&z={z}',
+              subdomains: ['1', '2', '3', '4'],
+              maxZoom: 18,
+              attribution
+            },
+            {
+              url: 'https://webst0{s}.is.autonavi.com/appmaptile?style=8&x={x}&y={y}&z={z}',
+              subdomains: ['1', '2', '3', '4'],
+              maxZoom: 18,
+              opacity: 0.92
+            }
+          ]
+        }
+      };
     }
-    return L.layerGroup([
-      L.tileLayer('https://webst0{s}.is.autonavi.com/appmaptile?style=6&x={x}&y={y}&z={z}', {
-        subdomains: ['1', '2', '3', '4'],
-        maxZoom: 18,
-        attribution
-      }),
-      L.tileLayer('https://webst0{s}.is.autonavi.com/appmaptile?style=8&x={x}&y={y}&z={z}', {
-        subdomains: ['1', '2', '3', '4'],
-        maxZoom: 18,
-        opacity: 0.92
-      })
-    ]);
+    return {
+      road: {
+        url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+        maxZoom: 19,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>'
+      },
+      satellite: {
+        url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+        maxZoom: 19,
+        attribution: 'Tiles &copy; <a href="https://www.esri.com/" target="_blank" rel="noopener">Esri</a>'
+      }
+    };
+  }
+
+  function createTileLayer(definition) {
+    if (!definition || typeof definition !== 'object' || typeof definition.url !== 'string' || !definition.url.trim()) return null;
+    const { url, ...options } = definition;
+    return L.tileLayer(url, options);
+  }
+
+  function createBaseLayer(kind) {
+    const defaults = defaultBaseLayers();
+    const configKind = kind === 'sat' ? 'satellite' : kind;
+    const configured = MAP_CONFIG.baseLayers && typeof MAP_CONFIG.baseLayers === 'object'
+      ? MAP_CONFIG.baseLayers[configKind] : null;
+    const definition = configured || defaults[configKind] || defaults.road;
+    if (Array.isArray(definition.layers)) {
+      const layers = definition.layers.map(createTileLayer).filter(Boolean);
+      if (layers.length) return L.layerGroup(layers);
+    }
+    return createTileLayer(definition) || createTileLayer(defaults.road);
   }
 
   function setBase(kind) {
@@ -502,7 +551,7 @@
     });
     const markers = [];
     for (const p of visible) {
-      const [displayLat, displayLng] = wgs84ToGcj02(p.lat, p.lng);
+      const [displayLat, displayLng] = toMapCoordinates(p.lat, p.lng);
       const marker = L.marker([displayLat, displayLng], {
         icon: markerIconFor(p),
         draggable: ui.editMode,
@@ -532,7 +581,7 @@
       });
       marker.on('dragend', () => {
         const ll = marker.getLatLng();
-        const [wgsLat, wgsLng] = gcj02ToWgs84(ll.lat, ll.lng);
+        const [wgsLat, wgsLng] = fromMapCoordinates(ll.lat, ll.lng);
         p.lat = round6(wgsLat);
         p.lng = round6(wgsLng);
         saveState();
@@ -555,6 +604,31 @@
     clusterLayer.addTo(map);
   }
 
+  function externalMapSearch(place) {
+    const query = `${place.name.replace(/（.*?）/g, '').replace(/[·/]/g, ' ')} ${areaLabel(place.area)}`.trim();
+    const searchConfig = MAP_CONFIG.search && typeof MAP_CONFIG.search === 'object' ? MAP_CONFIG.search : {};
+    const template = typeof MAP_CONFIG.searchUrlTemplate === 'string'
+      ? MAP_CONFIG.searchUrlTemplate
+      : (typeof searchConfig.urlTemplate === 'string' ? searchConfig.urlTemplate : '');
+    if (template) {
+      const url = safeUrl(template
+        .replaceAll('{query}', encodeURIComponent(query))
+        .replaceAll('{lat}', encodeURIComponent(place.lat))
+        .replaceAll('{lng}', encodeURIComponent(place.lng)));
+      if (url) return { url, label: searchConfig.label || MAP_CONFIG.searchLabel || '在地图中查看 ↗' };
+    }
+    if (MAP_PROVIDER === 'amap') {
+      return {
+        url: `https://uri.amap.com/search?keyword=${encodeURIComponent(query)}`,
+        label: '在高德搜索 ↗'
+      };
+    }
+    return {
+      url: `https://www.openstreetmap.org/?mlat=${encodeURIComponent(place.lat)}&mlon=${encodeURIComponent(place.lng)}#map=16/${encodeURIComponent(place.lat)}/${encodeURIComponent(place.lng)}`,
+      label: '在 OpenStreetMap 中查看 ↗'
+    };
+  }
+
   function popupHtml(p) {
     const meta = CATEGORY[p.category] || CATEGORY.custom;
     const images = imagesFor(p);
@@ -562,8 +636,7 @@
     const stay = p.stay || '视现场安排';
     const stayDisplay = p.category === 'hub' ? `交通节点 · ${stay}` : `建议游玩 ${stay}`;
     const source = safeUrl(p.source);
-    const query = `${p.name.replace(/（.*?）/g, '').replace(/[·\/]/g, ' ')} ${areaLabel(p.area)}`.trim();
-    const amap = `https://uri.amap.com/search?keyword=${encodeURIComponent(query)}`;
+    const externalMap = externalMapSearch(p);
     const badges = [
       `<span class="popup-tag" style="--tag-color:${meta.color}">${meta.glyph} ${meta.label}</span>`,
       `<span class="popup-tag plain">${esc(areaLabel(p.area))}</span>`,
@@ -591,7 +664,7 @@
           <button type="button" class="btn btn-small ${selected ? 'btn-selected' : 'btn-route'}" data-toggle-id="${esc(p.id)}" data-toggle-kind="full" aria-pressed="${selected}">${selected ? '✓ 已在行程中' : '＋ 加入行程'}</button>
           <button type="button" class="btn btn-small btn-hide" data-hide-id="${esc(p.id)}" aria-pressed="${p.hidden}">${p.hidden ? '◉ 恢复显示' : '⊘ 隐藏地点'}</button>
           <button type="button" class="btn btn-small btn-primary" data-edit-id="${esc(p.id)}">编辑此地点</button>
-          <a class="btn btn-small btn-ghost-link" href="${esc(amap)}" target="_blank" rel="noopener">在高德搜索 ↗</a>
+          <a class="btn btn-small btn-ghost-link" href="${esc(externalMap.url)}" target="_blank" rel="noopener">${esc(externalMap.label)}</a>
         </div>
       </div>
     </article>`;
@@ -608,7 +681,7 @@
     routeLayer = L.layerGroup();
     for (const route of ROUTE_DATA) {
       const style = ROUTE_STYLES[route.group] || ROUTE_STYLES.drive;
-      const displayCoords = route.coords.map(([lat, lng]) => wgs84ToGcj02(lat, lng));
+      const displayCoords = route.coords.map(([lat, lng]) => toMapCoordinates(lat, lng));
       const casing = L.polyline(displayCoords, {
         color: '#fffdf8',
         weight: style.weight + 3,
@@ -799,7 +872,7 @@
     const display = [];
     const append = (coords) => {
       for (const [lat, lng] of coords) {
-        const converted = wgs84ToGcj02(lat, lng);
+        const converted = toMapCoordinates(lat, lng);
         const previous = display[display.length - 1];
         if (!previous || Math.abs(previous[0] - converted[0]) > 1e-9 || Math.abs(previous[1] - converted[1]) > 1e-9) {
           display.push(converted);
@@ -974,7 +1047,7 @@
           <div><strong>${stats.hours} 小时</strong><span>纯驾驶估算</span></div>
           <div><strong>${selected.length} 站</strong><span>自选景点</span></div>
         </div>
-        <p>${groupingHint}${stats.matchedLegs === stats.totalLegs ? '已按公开路网几何绘制路线。' : '在线时按公开路网匹配，未匹配的路段保留直线示意。'} 里程和时长不含游玩停留、火车或航班，出发前仍请以高德/百度导航复核。</p>`;
+        <p>${groupingHint}${stats.matchedLegs === stats.totalLegs ? '已按公开路网几何绘制路线。' : '在线时按公开路网匹配，未匹配的路段保留直线示意。'} 里程和时长不含游玩停留、火车或航班，出发前仍请用当地导航和交通平台复核。</p>`;
       dom.itinerarySummary.hidden = false;
     } else {
       dom.itineraryRouteLine.textContent = '';
@@ -1146,7 +1219,7 @@
 
   function fitPlaces(places, options = {}) {
     if (!places.length) return;
-    const bounds = L.latLngBounds(places.map((p) => wgs84ToGcj02(p.lat, p.lng)));
+    const bounds = L.latLngBounds(places.map((p) => toMapCoordinates(p.lat, p.lng)));
     map.fitBounds(bounds, {
       paddingTopLeft: options.paddingTopLeft || [38, 56],
       paddingBottomRight: options.paddingBottomRight || [34, 72],

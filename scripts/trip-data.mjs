@@ -57,11 +57,52 @@ function ensureAssetPath(assetPath, assetsDir, label) {
   ensure(fs.existsSync(resolved), `${label}.src 找不到图片文件：${resolved}`);
 }
 
+function validateMapConfig(config) {
+  const map = config.map;
+  if (map === undefined) return;
+  ensure(map && typeof map === 'object' && !Array.isArray(map), 'trip.json.map 必须是对象');
+  if (map.provider !== undefined) {
+    ensure(typeof map.provider === 'string' && map.provider.trim(), 'trip.json.map.provider 必须是非空字符串');
+  }
+  if (map.coordinateSystem !== undefined) {
+    ensure(['wgs84', 'gcj02'].includes(String(map.coordinateSystem).toLowerCase()), 'trip.json.map.coordinateSystem 只支持 wgs84 或 gcj02');
+  }
+  if (map.center !== undefined) {
+    ensure(Array.isArray(map.center) && map.center.length >= 2, 'trip.json.map.center 必须是 [纬度, 经度]');
+    ensure(Number.isFinite(Number(map.center[0])) && Number(map.center[0]) >= -90 && Number(map.center[0]) <= 90, 'trip.json.map.center 纬度无效');
+    ensure(Number.isFinite(Number(map.center[1])) && Number(map.center[1]) >= -180 && Number(map.center[1]) <= 180, 'trip.json.map.center 经度无效');
+  }
+  const baseLayers = map.baseLayers;
+  if (baseLayers !== undefined) {
+    ensure(baseLayers && typeof baseLayers === 'object' && !Array.isArray(baseLayers), 'trip.json.map.baseLayers 必须是对象');
+    for (const kind of ['road', 'satellite']) {
+      const definition = baseLayers[kind];
+      if (definition === undefined) continue;
+      ensure(definition && typeof definition === 'object' && !Array.isArray(definition), `trip.json.map.baseLayers.${kind} 必须是对象`);
+      const layers = Array.isArray(definition.layers) ? definition.layers : [definition];
+      ensure(layers.length > 0, `trip.json.map.baseLayers.${kind}.layers 不能为空`);
+      layers.forEach((layer, index) => {
+        ensure(layer && typeof layer === 'object' && typeof layer.url === 'string' && layer.url.trim(), `trip.json.map.baseLayers.${kind}${Array.isArray(definition.layers) ? `.layers[${index}]` : ''}.url 必须是非空字符串`);
+        if (layer.subdomains !== undefined) {
+          ensure(Array.isArray(layer.subdomains) || typeof layer.subdomains === 'string', `trip.json.map.baseLayers.${kind}.subdomains 必须是数组或字符串`);
+        }
+      });
+    }
+  }
+  const search = map.search;
+  if (search !== undefined) {
+    ensure(search && typeof search === 'object' && !Array.isArray(search), 'trip.json.map.search 必须是对象');
+    if (search.urlTemplate !== undefined) ensure(typeof search.urlTemplate === 'string' && search.urlTemplate.trim(), 'trip.json.map.search.urlTemplate 必须是非空字符串');
+    if (search.label !== undefined) ensure(typeof search.label === 'string', 'trip.json.map.search.label 必须是字符串');
+  }
+}
+
 export function validateTripPackage(pkg) {
   const { config, places, routes, imageManifest, assetsDir, configPath } = pkg;
   ensure(config && typeof config === 'object' && !Array.isArray(config), `${configPath} 必须是 JSON 对象`);
   ensure(typeof config.id === 'string' && config.id.trim(), 'trip.json 缺少非空 id');
   ensure(typeof config.title === 'string' && config.title.trim(), 'trip.json 缺少非空 title');
+  validateMapConfig(config);
   ensure(Array.isArray(places) && places.length > 0, 'places.json 必须是至少包含一个地点的数组');
   ensure(Array.isArray(routes), 'routes.json 必须是数组');
   ensure(imageManifest && typeof imageManifest === 'object' && !Array.isArray(imageManifest), 'images.json 必须是对象');
