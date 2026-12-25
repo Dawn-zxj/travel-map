@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { loadTripPackage } from './trip-data.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..');
@@ -9,7 +10,11 @@ const outputArg = process.argv[2] || path.join('dist', 'index.html');
 const outputPath = path.isAbsolute(outputArg) ? outputArg : path.resolve(root, outputArg);
 const defaultConfigPath = path.join(root, 'examples', 'tibet-2027', 'trip.json');
 const configArg = process.argv[3] || defaultConfigPath;
-const configPath = path.isAbsolute(configArg) ? configArg : path.resolve(root, configArg);
+const tripPackage = loadTripPackage(configArg, root, {
+  dataDir: process.argv[4],
+  assetsDir: process.argv[5]
+});
+const { configPath, config: tripConfig, places, routes, imageManifest, assetsDir } = tripPackage;
 const read = (p) => fs.readFileSync(p, 'utf8').replace(/^\uFEFF/, '');
 const stripMap = (s) => s
   .replace(/\/\/# sourceMappingURL=.*$/gm, '')
@@ -23,16 +28,6 @@ const leafletJs = stripMap(read(path.join(root, 'node_modules/leaflet/dist/leafl
 const pluginJs = stripMap(read(path.join(root, 'node_modules/leaflet.markercluster/dist/leaflet.markercluster.js')));
 const routePlannerJs = read(path.join(sourceDir, 'route-planner.js'));
 const appJs = read(path.join(sourceDir, 'app.js'));
-const tripConfig = JSON.parse(read(configPath));
-const configDir = path.dirname(configPath);
-const dataDirArg = process.argv[4] || tripConfig.dataDir || '.';
-const assetsDirArg = process.argv[5] || tripConfig.assetDir || 'assets';
-const dataDir = path.resolve(configDir, dataDirArg);
-const assetsDir = path.resolve(configDir, assetsDirArg);
-const dataFile = (name) => path.join(dataDir, tripConfig.files?.[name] || `${name}.json`);
-const places = JSON.parse(read(dataFile('places')));
-const routes = JSON.parse(read(dataFile('routes')));
-const imageManifest = JSON.parse(read(dataFile('images')));
 const embeddedImages = {};
 for (const [id, entries] of Object.entries(imageManifest)) {
   embeddedImages[id] = entries.map((entry) => {

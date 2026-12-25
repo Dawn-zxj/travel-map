@@ -23,5 +23,9 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: Check JavaScript
         run: pnpm check
+      - name: Validate default data package
+        run: pnpm validate
       - name: Build single file
         run: pnpm build
+      - name: Build starter package
+        run: pnpm build:starter

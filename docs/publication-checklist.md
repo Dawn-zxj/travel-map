@@ -7,5 +7,6 @@
 - 确认图片来源页面允许按原许可在项目中再发布，并保留要求的署名。
 - 确认页面对高德地图瓦片和 OSRM 服务的依赖已经在项目说明中披露。
 - 不要提交 node_modules、dist、work、_research、本地导出文件或发布压缩包。
-- 选择并添加适合项目代码的许可证。图片和在线地图服务的许可应单独遵守。
+- 代码使用根目录的 MIT License。图片和在线地图服务的许可应单独遵守。
+- 发布示例时运行 pnpm release:zip，并把 release 目录中的 HTML 和 ZIP 上传到 GitHub Release。
 

@@ -684,7 +684,8 @@
   }
 
   function buildRoutePlan(selectedIds, startId, endId, respectOrder = false) {
-    return window.TibetRoutePlanner.buildPlan({
+    const planner = window.TravelMapRoutePlanner || window.TibetRoutePlanner;
+    return planner.buildPlan({
       selectedIds,
       startId,
       endId,

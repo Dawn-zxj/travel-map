@@ -251,6 +251,8 @@
     return { orderedIds, path, groups };
   }
 
-  window.TibetRoutePlanner = { buildPlan };
+  const plannerApi = { buildPlan };
+  window.TravelMapRoutePlanner = plannerApi;
+  window.TibetRoutePlanner = plannerApi;
 })();
 

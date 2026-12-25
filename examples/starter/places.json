@@ -1,0 +1,42 @@
+[
+  {
+    "id": "start",
+    "name": "出发地",
+    "area": "城市",
+    "category": "hub",
+    "priority": "必选",
+    "lat": 30,
+    "lng": 110,
+    "description": "把这里改成你的出发地。"
+  },
+  {
+    "id": "city-sight",
+    "name": "城市景点",
+    "area": "城市",
+    "category": "景点",
+    "priority": "推荐",
+    "lat": 30.02,
+    "lng": 110.03,
+    "description": "把这里改成你想去的城市景点。"
+  },
+  {
+    "id": "country-sight",
+    "name": "郊外景点",
+    "area": "郊外",
+    "category": "自然",
+    "priority": "可选",
+    "lat": 30.35,
+    "lng": 110.45,
+    "description": "把这里改成郊外或其他地区的景点。"
+  },
+  {
+    "id": "end",
+    "name": "终点",
+    "area": "城市",
+    "category": "hub",
+    "priority": "必选",
+    "lat": 30.06,
+    "lng": 110.08,
+    "description": "把这里改成你的返程点或行程终点。"
+  }
+]

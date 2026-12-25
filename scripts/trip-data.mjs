@@ -1,0 +1,130 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+
+export function readText(filePath) {
+  return fs.readFileSync(filePath, 'utf8').replace(/^\uFEFF/, '');
+}
+
+export function readJson(filePath) {
+  try {
+    return JSON.parse(readText(filePath));
+  } catch (error) {
+    throw new Error(`无法读取 JSON 文件 ${filePath}: ${error.message}`);
+  }
+}
+
+function resolvePath(inputPath, baseDir) {
+  return path.isAbsolute(inputPath) ? inputPath : path.resolve(baseDir, inputPath);
+}
+
+export function resolveTripPackage(configArg, projectRoot = root, overrides = {}) {
+  const configPath = resolvePath(configArg, projectRoot);
+  const config = readJson(configPath);
+  const configDir = path.dirname(configPath);
+  const dataDir = resolvePath(overrides.dataDir || config.dataDir || '.', configDir);
+  const assetsDir = resolvePath(overrides.assetsDir || config.assetDir || 'assets', configDir);
+  const dataFile = (name) => path.join(dataDir, config.files?.[name] || `${name}.json`);
+  return { configPath, config, configDir, dataDir, assetsDir, dataFile };
+}
+
+function readOptionalJson(filePath, fallback) {
+  return fs.existsSync(filePath) ? readJson(filePath) : fallback;
+}
+
+function ensure(condition, message) {
+  if (!condition) throw new Error(message);
+}
+
+function ensurePlaceId(value, label, placeIds) {
+  if (value === undefined || value === null || value === '') return;
+  ensure(typeof value === 'string' && placeIds.has(value), `${label} 引用了不存在的地点 id：${value}`);
+}
+
+function ensurePlaceIdList(values, label, placeIds) {
+  if (values === undefined) return;
+  ensure(Array.isArray(values), `${label} 必须是数组`);
+  values.forEach((value, index) => ensurePlaceId(value, `${label}[${index}]`, placeIds));
+}
+
+function ensureAssetPath(assetPath, assetsDir, label) {
+  ensure(typeof assetPath === 'string' && assetPath.trim(), `${label}.src 必须是非空字符串`);
+  const resolved = path.resolve(assetsDir, assetPath);
+  const relative = path.relative(assetsDir, resolved);
+  ensure(relative && !relative.startsWith('..') && !path.isAbsolute(relative), `${label}.src 不能跳出 assets 目录：${assetPath}`);
+  ensure(fs.existsSync(resolved), `${label}.src 找不到图片文件：${resolved}`);
+}
+
+export function validateTripPackage(pkg) {
+  const { config, places, routes, imageManifest, assetsDir, configPath } = pkg;
+  ensure(config && typeof config === 'object' && !Array.isArray(config), `${configPath} 必须是 JSON 对象`);
+  ensure(typeof config.id === 'string' && config.id.trim(), 'trip.json 缺少非空 id');
+  ensure(typeof config.title === 'string' && config.title.trim(), 'trip.json 缺少非空 title');
+  ensure(Array.isArray(places) && places.length > 0, 'places.json 必须是至少包含一个地点的数组');
+  ensure(Array.isArray(routes), 'routes.json 必须是数组');
+  ensure(imageManifest && typeof imageManifest === 'object' && !Array.isArray(imageManifest), 'images.json 必须是对象');
+
+  const placeIds = new Set();
+  places.forEach((place, index) => {
+    const label = `places.json[${index}]`;
+    ensure(place && typeof place === 'object', `${label} 必须是对象`);
+    ensure(typeof place.id === 'string' && place.id.trim(), `${label}.id 必须是非空字符串`);
+    ensure(!placeIds.has(place.id), `地点 id 重复：${place.id}`);
+    ensure(typeof place.name === 'string' && place.name.trim(), `${label}.name 必须是非空字符串`);
+    ensure(typeof place.area === 'string' && place.area.trim(), `${label}.area 必须是非空字符串`);
+    ensure(Number.isFinite(Number(place.lat)) && Number(place.lat) >= -90 && Number(place.lat) <= 90, `${label}.lat 必须在 -90 到 90 之间`);
+    ensure(Number.isFinite(Number(place.lng)) && Number(place.lng) >= -180 && Number(place.lng) <= 180, `${label}.lng 必须在 -180 到 180 之间`);
+    placeIds.add(place.id);
+  });
+
+  ensurePlaceId(config.defaultStart, 'trip.json.defaultStart', placeIds);
+  ensurePlaceId(config.defaultEnd, 'trip.json.defaultEnd', placeIds);
+  ensurePlaceIdList(config.endpointOrder, 'trip.json.endpointOrder', placeIds);
+
+  for (const [placeId, entries] of Object.entries(imageManifest)) {
+    ensure(placeIds.has(placeId), `images.json 包含不存在的地点 id：${placeId}`);
+    ensure(Array.isArray(entries), `images.json.${placeId} 必须是数组`);
+    entries.forEach((entry, index) => ensureAssetPath(entry?.src, assetsDir, `images.json.${placeId}[${index}]`));
+  }
+
+  const planner = config.planner && typeof config.planner === 'object' ? config.planner : {};
+  const clusterRules = planner.clusterRules && typeof planner.clusterRules === 'object' ? planner.clusterRules : {};
+  Object.entries(clusterRules).forEach(([area, rule]) => ensurePlaceId(rule?.anchorId, `planner.clusterRules.${area}.anchorId`, placeIds));
+  const areaProfiles = planner.areaProfiles && typeof planner.areaProfiles === 'object' ? planner.areaProfiles : {};
+  Object.entries(areaProfiles).forEach(([area, profile]) => {
+    ensurePlaceId(profile?.entryAnchorId, `planner.areaProfiles.${area}.entryAnchorId`, placeIds);
+    ensurePlaceId(profile?.exitAnchorId, `planner.areaProfiles.${area}.exitAnchorId`, placeIds);
+    const startEntries = profile?.startAreaEntryAnchorIds && typeof profile.startAreaEntryAnchorIds === 'object'
+      ? profile.startAreaEntryAnchorIds : {};
+    Object.entries(startEntries).forEach(([startArea, id]) => ensurePlaceId(id, `planner.areaProfiles.${area}.startAreaEntryAnchorIds.${startArea}`, placeIds));
+    for (const field of ['beforeWaypoints', 'beforeWaypointsIfStartArea', 'beforeWaypointsIfStartAreaDifferent', 'routeWaypoints', 'afterWaypoints']) {
+      ensurePlaceIdList(profile?.[field], `planner.areaProfiles.${area}.${field}`, placeIds);
+    }
+  });
+  return { places: places.length, routes: routes.length, images: Object.values(imageManifest).reduce((sum, entries) => sum + entries.length, 0) };
+}
+
+export function loadTripPackage(configArg, projectRoot = root, overrides = {}) {
+  const resolved = resolveTripPackage(configArg, projectRoot, overrides);
+  const placesPath = resolved.dataFile('places');
+  ensure(fs.existsSync(placesPath), `找不到 places.json：${placesPath}`);
+  const pkg = {
+    ...resolved,
+    places: readJson(placesPath),
+    routes: readOptionalJson(resolved.dataFile('routes'), []),
+    imageManifest: readOptionalJson(resolved.dataFile('images'), {})
+  };
+  validateTripPackage(pkg);
+  return pkg;
+}
+
+const invokedPath = process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href;
+if (invokedPath === import.meta.url) {
+  const defaultConfig = path.join(root, 'examples', 'tibet-2027', 'trip.json');
+  const configArg = process.argv[2] || defaultConfig;
+  const pkg = loadTripPackage(configArg, root);
+  const summary = validateTripPackage(pkg);
+  console.log(`VALID ${path.relative(root, pkg.configPath)} · ${summary.places} places · ${summary.routes} route legs · ${summary.images} images`);
+}

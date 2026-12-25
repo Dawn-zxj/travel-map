@@ -1,0 +1,44 @@
+{
+  "id": "my-trip",
+  "title": "我的旅行地图",
+  "eyebrow": "MY TRIP",
+  "dates": "",
+  "dateLabel": "",
+  "route": "",
+  "note": "地点和路线仅供规划参考，请在出发前核对开放状态、路况和天气。",
+  "storageKey": "my-trip-v1",
+  "defaultStart": "start",
+  "defaultEnd": "end",
+  "defaultArea": "城市",
+  "areaOrder": ["城市", "郊外"],
+  "endpointOrder": ["start", "end"],
+  "map": {
+    "center": [30, 110],
+    "zoom": 6,
+    "minZoom": 3,
+    "maxZoom": 18
+  },
+  "planner": {
+    "areaOrder": ["城市", "郊外"],
+    "defaultClusterRadiusKm": 10
+  },
+  "routeLegend": [
+    { "style": "drive", "label": "路线" }
+  ],
+  "help": {
+    "title": "如何使用这份地图",
+    "buttonLabel": "开始探索地图",
+    "sections": [
+      {
+        "title": "五步上手",
+        "ordered": [
+          "点击地点卡片或地图图钉查看详情。",
+          "在地点卡片中加入想去的地点。",
+          "打开我的行程，设置起点和终点。",
+          "生成推荐路线，或用上下按钮手动调整顺序。",
+          "需要保存时，使用导出中的 JSON 备份。"
+        ]
+      }
+    ]
+  }
+}
