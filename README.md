@@ -14,7 +14,7 @@
 西藏版本是一份完整、可直接尝试的示例，包含 66 个地点、路线数据、图片、图片来源和行程规划规则。
 
 <p>
-  <a href="https://github.com/Dawn-zxj/travel-map/releases/latest/download/tibet-trip-map-2027.html"><strong>打开西藏地图 HTML</strong></a>
+  <a href="https://github.com/Dawn-zxj/travel-map/releases/latest/download/tibet-trip-map-2027.html"><strong>下载可直接打开的西藏地图 HTML</strong></a>
   ·
   <a href="https://github.com/Dawn-zxj/travel-map/releases/latest/download/tibet-trip-map-2027.zip"><strong>下载完整示例 ZIP</strong></a>
   ·
@@ -40,6 +40,7 @@ HTML 文件下载后可以直接双击打开。地点、图片、筛选、编辑
 ### Windows PowerShell
 
 ```powershell
+New-Item -ItemType Directory -Force trips | Out-Null
 Copy-Item -Recurse examples/starter trips/my-trip
 node scripts/validate-data.mjs trips/my-trip/trip.json
 node scripts/build.mjs dist/my-trip.html trips/my-trip/trip.json
@@ -48,6 +49,7 @@ node scripts/build.mjs dist/my-trip.html trips/my-trip/trip.json
 ### macOS 或 Linux
 
 ```sh
+mkdir -p trips
 cp -R examples/starter trips/my-trip
 node scripts/validate-data.mjs trips/my-trip/trip.json
 node scripts/build.mjs dist/my-trip.html trips/my-trip/trip.json
