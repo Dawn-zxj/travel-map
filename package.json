@@ -1,0 +1,22 @@
+{
+  "name": "travel-map",
+  "version": "1.2.0",
+  "description": "A configurable single-file travel map with editable places and road itineraries.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "check": "node --check src/app.js && node --check src/route-planner.js && node --check scripts/build.mjs && node --check scripts/browser.mjs",
+    "test": "pnpm build && node tests/config.test.mjs && node tests/map.test.mjs && node tests/extra.test.mjs && node tests/itinerary.test.mjs && node tests/final.test.mjs",
+    "test:itinerary": "node tests/itinerary.test.mjs",
+    "previews": "node scripts/generate-previews.mjs",
+    "release:zip": "python scripts/package-release.py"
+  },
+  "devDependencies": {
+    "leaflet": "1.9.4",
+    "leaflet.markercluster": "1.5.3",
+    "playwright-core": "1.66.1"
+  }
+}

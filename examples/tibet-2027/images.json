@@ -1,0 +1,773 @@
+{
+  "airport-lzy": [
+    {
+      "src": "images/airport-lzy__0.webp",
+      "caption": "林芝米林机场航站楼",
+      "credit": "pan vanessa · CC BY 2.0",
+      "author": "pan vanessa",
+      "license": "CC BY 2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:%E5%88%B0%E9%81%94%E6%9E%97%E8%8A%9D_(14370324094).jpg",
+      "fallback": false
+    }
+  ],
+  "bayi-town": [
+    {
+      "src": "images/bayi-town__0.webp",
+      "caption": "林芝市区（八一镇）",
+      "credit": "LinasD · CC BY-SA 4.0",
+      "author": "LinasD",
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Nyingchi_city_June_2019.jpg",
+      "fallback": false
+    }
+  ],
+  "nyingchi-station": [
+    {
+      "src": "images/bayi-town__0.webp",
+      "caption": "八一镇城市景观（林芝站所在区域示意）",
+      "credit": "LinasD · CC BY-SA 4.0",
+      "author": "LinasD",
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Nyingchi_city_June_2019.jpg",
+      "fallback": false
+    }
+  ],
+  "nanyi-valley": [
+    {
+      "src": "images/nanyi-valley__0.webp",
+      "caption": "南伊沟草地与森林",
+      "credit": "山海风 · CC BY-SA 3.0",
+      "author": "山海风",
+      "license": "CC BY-SA 3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:%E5%8D%97%E4%BC%8A%E6%B2%9F%E5%A4%A9%E8%BE%B9%E8%8D%89%E5%8E%9F_-_panoramio.jpg",
+      "fallback": false
+    },
+    {
+      "src": "images/nanyi-valley__1.webp",
+      "caption": "南伊沟溪流与森林",
+      "credit": "JL Cogburn · CC BY-SA 2.0",
+      "author": "JL Cogburn",
+      "license": "CC BY-SA 2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Nanyi_Valley_%E5%8D%97%E4%BC%8A%E6%B2%9F,_Tibet,_2012_(52004746636).jpg",
+      "fallback": false
+    }
+  ],
+  "fozhang-dune": [
+    {
+      "src": "images/fozhang-dune__0.webp",
+      "caption": "佛掌沙丘与雅鲁藏布江",
+      "credit": "钉钉 · CC BY-SA 4.0",
+      "author": "钉钉",
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:%E9%9B%85%E9%B2%81%E8%97%8F%E5%B8%83%E6%B1%9F%E4%BD%9B%E6%8E%8C%E6%B2%99%E4%B8%98.jpg",
+      "fallback": false
+    }
+  ],
+  "gongzundemu": [
+    {
+      "src": "images/fozhang-dune__0.webp",
+      "caption": "雅鲁藏布江河谷景观（派镇区域示意）",
+      "credit": "钉钉 · CC BY-SA 4.0",
+      "author": "钉钉",
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:%E9%9B%85%E9%B2%81%E8%97%8F%E5%B8%83%E6%B1%9F%E4%BD%9B%E6%8E%8C%E6%B2%99%E4%B8%98.jpg",
+      "fallback": false
+    }
+  ],
+  "suosong-village": [
+    {
+      "src": "images/suosong-village__0.webp",
+      "caption": "索松方向远眺南迦巴瓦（区域示意）",
+      "credit": "梁逸晨 · CC BY-SA 3.0",
+      "author": "梁逸晨",
+      "license": "CC BY-SA 3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Namcha_Barwa,_%E5%8D%97%E8%BF%A6%E5%B7%B4%E7%93%A6.jpg",
+      "fallback": false
+    }
+  ],
+  "dalin-village": [
+    {
+      "src": "images/suosong-village__0.webp",
+      "caption": "南迦巴瓦与河谷（索松—达林区域示意）",
+      "credit": "梁逸晨 · CC BY-SA 3.0",
+      "author": "梁逸晨",
+      "license": "CC BY-SA 3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Namcha_Barwa,_%E5%8D%97%E8%BF%A6%E5%B7%B4%E7%93%A6.jpg",
+      "fallback": false
+    }
+  ],
+  "zhibai-village": [
+    {
+      "src": "images/zhibai-village__0.webp",
+      "caption": "南迦巴瓦峰下的小溪（直白村一带）",
+      "credit": "mayanming · CC BY-SA 3.0",
+      "author": "mayanming",
+      "license": "CC BY-SA 3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:%E5%8D%97%E8%BF%A6%E5%B7%B4%E7%93%A6%E5%B3%B0%E4%B8%8B%E7%9A%84%E5%B0%8F%E6%BA%AA_-_panoramio.jpg",
+      "fallback": false
+    }
+  ],
+  "yusong-island": [
+    {
+      "src": "images/grand-canyon__0.webp",
+      "caption": "雅鲁藏布江河谷（玉松岛周边区域示意）",
+      "credit": "Jiang Jianhua · CC BY-SA 4.0",
+      "author": "Jiang Jianhua",
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:%E9%9B%85%E9%B2%81%E8%97%8F%E5%B8%83%E5%A4%A7%E5%B3%A1%E8%B0%B7Q30026988.jpg",
+      "fallback": false
+    }
+  ],
+  "grand-canyon": [
+    {
+      "src": "images/grand-canyon__0.webp",
+      "caption": "雅鲁藏布大峡谷",
+      "credit": "Jiang Jianhua · CC BY-SA 4.0",
+      "author": "Jiang Jianhua",
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:%E9%9B%85%E9%B2%81%E8%97%8F%E5%B8%83%E5%A4%A7%E5%B3%A1%E8%B0%B7Q30026988.jpg",
+      "fallback": false
+    }
+  ],
+  "namcha-barwa": [
+    {
+      "src": "images/namcha-barwa__0.webp",
+      "caption": "南迦巴瓦峰西坡",
+      "credit": "Cherry933 · CC BY-SA 3.0",
+      "author": "Cherry933",
+      "license": "CC BY-SA 3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Namcha_Barwa_from_the_west.jpg",
+      "fallback": false
+    }
+  ],
+  "sejila-pass": [
+    {
+      "src": "images/sejila-pass__0.webp",
+      "caption": "色季拉山口方向远眺南迦巴瓦（示意）",
+      "credit": "梁逸晨 · CC BY-SA 3.0",
+      "author": "梁逸晨",
+      "license": "CC BY-SA 3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Namcha_Barwa,_%E5%8D%97%E8%BF%A6%E5%B7%B4%E7%93%A6.jpg",
+      "fallback": false
+    }
+  ],
+  "lulang": [
+    {
+      "src": "images/lulang__0.webp",
+      "caption": "鲁朗林海",
+      "credit": "MNXANL · CC BY-SA 4.0",
+      "author": "MNXANL",
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:2011_Forest_in_Nyingchi.JPG",
+      "fallback": false
+    }
+  ],
+  "kadinggou": [
+    {
+      "src": "images/kadinggou__0.webp",
+      "caption": "卡定沟峡谷",
+      "credit": "山海风 · CC BY-SA 3.0",
+      "author": "山海风",
+      "license": "CC BY-SA 3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:%E5%8D%A1%E5%AE%9A%E6%B2%9F_-_panoramio.jpg",
+      "fallback": false
+    }
+  ],
+  "cypress-king": [
+    {
+      "src": "images/cypress-king__0.webp",
+      "caption": "巴结巨柏",
+      "credit": "卢传雄 · CC BY-SA 3.0",
+      "author": "卢传雄",
+      "license": "CC BY-SA 3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Cupressus_gigantea_Bajie.jpg",
+      "fallback": false
+    }
+  ],
+  "biri-mountain": [
+    {
+      "src": "images/biri-mountain__0.webp",
+      "caption": "从山上俯瞰八一镇（比日神山方向示意）",
+      "credit": "山海风 · CC BY-SA 3.0",
+      "author": "山海风",
+      "license": "CC BY-SA 3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:%E8%BF%9C%E7%9C%BA%E6%9E%97%E8%8A%9D%E9%95%87_-_panoramio.jpg",
+      "fallback": false
+    }
+  ],
+  "yani-wetland": [
+    {
+      "src": "images/yani-wetland__0.webp",
+      "caption": "尼洋河风光（区域示意）",
+      "credit": "山海风 · CC BY-SA 3.0",
+      "author": "山海风",
+      "license": "CC BY-SA 3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:%E5%B0%BC%E6%B4%8B%E6%B2%B3%E9%A3%8E%E5%85%89_-_panoramio.jpg",
+      "fallback": false
+    }
+  ],
+  "basum-tso": [
+    {
+      "src": "images/basum-tso__0.webp",
+      "caption": "巴松措湖心岛",
+      "credit": "Gao from Beijing, China · CC BY 2.0",
+      "author": "Gao from Beijing, China",
+      "license": "CC BY 2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Basum_Lake_01.jpg",
+      "fallback": false
+    },
+    {
+      "src": "images/basum-tso__1.webp",
+      "caption": "巴松措湖光山色",
+      "credit": "Kosigrim at English Wikipedia · Public domain",
+      "author": "Kosigrim at English Wikipedia",
+      "license": "Public domain",
+      "source": "https://commons.wikimedia.org/wiki/File:BasumTso-wiki.jpg",
+      "fallback": false
+    }
+  ],
+  "cuomujiri": [
+    {
+      "src": "images/cuomujiri__0.webp",
+      "caption": "八一镇北部山地景观（措木及日湖区域示意）",
+      "credit": "ping lin · CC BY-SA 3.0",
+      "author": "ping lin",
+      "license": "CC BY-SA 3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Bayi,_Nyingchi,_Tibet,_China_-_panoramio_(2).jpg",
+      "fallback": false
+    }
+  ],
+  "guxiang-lake": [
+    {
+      "src": "images/basum-tso__0.webp",
+      "caption": "高山湖泊景观（波密—古乡区域示意）",
+      "credit": "Gao from Beijing, China · CC BY 2.0",
+      "author": "Gao from Beijing, China",
+      "license": "CC BY 2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Basum_Lake_01.jpg",
+      "fallback": false
+    }
+  ],
+  "gangyun-spruce": [
+    {
+      "src": "images/lulang__0.webp",
+      "caption": "林芝云杉林景观（波密方向区域示意）",
+      "credit": "MNXANL · CC BY-SA 4.0",
+      "author": "MNXANL",
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:2011_Forest_in_Nyingchi.JPG",
+      "fallback": false
+    }
+  ],
+  "galang-lake": [
+    {
+      "src": "images/galang-lake__0.webp",
+      "caption": "林芝东部山地湖泊景观（嘎朗湖区域示意）",
+      "credit": "ping lin · CC BY-SA 3.0",
+      "author": "ping lin",
+      "license": "CC BY-SA 3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Gongbo%27gyamda,_Nyingchi,_Tibet,_China_-_panoramio_(12).jpg",
+      "fallback": false
+    }
+  ],
+  "midui-glacier": [
+    {
+      "src": "images/midui-glacier__0.webp",
+      "caption": "米堆冰川",
+      "credit": "张骐 ( Brookqi at Chinese Wikipedia } · Public domain",
+      "author": "张骐 ( Brookqi at Chinese Wikipedia }",
+      "license": "Public domain",
+      "source": "https://commons.wikimedia.org/wiki/File:MiduiBingchuan.jpg",
+      "fallback": false
+    }
+  ],
+  "guoguotang": [
+    {
+      "src": "images/grand-canyon__0.webp",
+      "caption": "雅鲁藏布江峡谷景观（果果塘区域示意）",
+      "credit": "Jiang Jianhua · CC BY-SA 4.0",
+      "author": "Jiang Jianhua",
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:%E9%9B%85%E9%B2%81%E8%97%8F%E5%B8%83%E5%A4%A7%E5%B3%A1%E8%B0%B7Q30026988.jpg",
+      "fallback": false
+    }
+  ],
+  "lhasa-station": [
+    {
+      "src": "images/lhasa-station__0.webp",
+      "caption": "拉萨站站房",
+      "credit": "Coolmanjackey · CC BY-SA 3.0",
+      "author": "Coolmanjackey",
+      "license": "CC BY-SA 3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:%E6%8B%89%E8%90%A8%E7%81%AB%E8%BD%A6%E7%AB%99.jpg",
+      "fallback": false
+    }
+  ],
+  "potala-palace": [
+    {
+      "src": "images/potala-palace__0.webp",
+      "caption": "布达拉宫全景",
+      "credit": "Ondřej Žváček · CC BY 2.5",
+      "author": "Ondřej Žváček",
+      "license": "CC BY 2.5",
+      "source": "https://commons.wikimedia.org/wiki/File:Potala.jpg",
+      "fallback": false
+    },
+    {
+      "src": "images/potala-palace__1.webp",
+      "caption": "布达拉宫与红山",
+      "credit": "Antoine Taveneaux · CC BY-SA 3.0",
+      "author": "Antoine Taveneaux",
+      "license": "CC BY-SA 3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Potala_palace23.jpg",
+      "fallback": false
+    }
+  ],
+  "jokhang-barkhor": [
+    {
+      "src": "images/jokhang-barkhor__0.webp",
+      "caption": "大昭寺金顶",
+      "credit": "Hiroki Ogawa · CC BY 3.0",
+      "author": "Hiroki Ogawa",
+      "license": "CC BY 3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Jokhang_Temple_Lhasa_Tibet_China_%E8%A5%BF%E8%97%8F_%E6%8B%89%E8%90%A8_%E5%A4%A7%E6%98%AD%E5%AF%BA_-_panoramio_(5).jpg",
+      "fallback": false
+    },
+    {
+      "src": "images/jokhang-barkhor__1.webp",
+      "caption": "八廓街转经路",
+      "credit": "Taken by Fanghong · CC BY 2.5",
+      "author": "Taken by Fanghong",
+      "license": "CC BY 2.5",
+      "source": "https://commons.wikimedia.org/wiki/File:LhasaBarskor.jpg",
+      "fallback": false
+    }
+  ],
+  "norbulingka": [
+    {
+      "src": "images/norbulingka__0.webp",
+      "caption": "罗布林卡宫殿与花园",
+      "credit": "travel oriented · CC BY-SA 2.0",
+      "author": "travel oriented",
+      "license": "CC BY-SA 2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Norbulingka_on_a_sunny_day.jpg",
+      "fallback": false
+    }
+  ],
+  "yaowangshan": [
+    {
+      "src": "images/yaowangshan__0.webp",
+      "caption": "布达拉宫（药王山观景台方向示意）",
+      "credit": "Xiquinho · CC BY-SA 3.0",
+      "author": "Xiquinho",
+      "license": "CC BY-SA 3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Potala_Palace_HR.jpg",
+      "fallback": false
+    }
+  ],
+  "tuanjie-park": [
+    {
+      "src": "images/tuanjie-park__0.webp",
+      "caption": "布达拉宫金顶（团结公园周边机位示意）",
+      "credit": "Kelberul at German Wikipedia · CC BY-SA 3.0",
+      "author": "Kelberul at German Wikipedia",
+      "license": "CC BY-SA 3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Potala_V.jpg",
+      "fallback": false
+    }
+  ],
+  "nanshan-park": [
+    {
+      "src": "images/nanshan-park__0.webp",
+      "caption": "布达拉宫与镜湖倒影（示意）",
+      "credit": "Jan Kranendonk ( https://www.jankranendonk.nl ) · CC BY-SA 4.0",
+      "author": "Jan Kranendonk ( https://www.jankranendonk.nl )",
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Potala_Palace_and_reflection_in_Lhasa,_Tibet.jpg",
+      "fallback": false
+    }
+  ],
+  "yingqin-bridge": [
+    {
+      "src": "images/yingqin-bridge__0.webp",
+      "caption": "布达拉宫夜景倒影（示意）",
+      "credit": "Gerd Eichmann · CC BY-SA 4.0",
+      "author": "Gerd Eichmann",
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Lhasa-Potala-nachts-12-gespiegelt-2014-gje.jpg",
+      "fallback": false
+    }
+  ],
+  "lalu-wetland": [
+    {
+      "src": "images/lalu-wetland__0.webp",
+      "caption": "拉鲁湿地",
+      "credit": "oemaix · CC BY-SA 2.0",
+      "author": "oemaix",
+      "license": "CC BY-SA 2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Lalu_Wetland_(5879926846).jpg",
+      "fallback": false
+    }
+  ],
+  "pabongka": [
+    {
+      "src": "images/pabongka__0.webp",
+      "caption": "帕邦喀寺",
+      "credit": "Reurinkjan · CC BY 2.0",
+      "author": "Reurinkjan",
+      "license": "CC BY 2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Pabonka_Hermitage.jpg",
+      "fallback": false
+    }
+  ],
+  "drepung": [
+    {
+      "src": "images/drepung__0.webp",
+      "caption": "哲蚌寺建筑群",
+      "credit": "Wikimedia Commons · CC BY-SA 3.0",
+      "author": "Wikimedia Commons",
+      "license": "CC BY-SA 3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Drepung_monastery.jpg",
+      "fallback": false
+    }
+  ],
+  "sera": [
+    {
+      "src": "images/sera__0.webp",
+      "caption": "色拉寺辩经",
+      "credit": "Evanosherow · CC BY 2.0",
+      "author": "Evanosherow",
+      "license": "CC BY 2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Sera_Mey.jpg",
+      "fallback": false
+    }
+  ],
+  "xiaozhao": [
+    {
+      "src": "images/xiaozhao__0.webp",
+      "caption": "小昭寺",
+      "credit": "Dieter Schuh 18:55, 30. Sep. 2009 (CEST) · CC BY-SA 3.0",
+      "author": "Dieter Schuh 18:55, 30. Sep. 2009 (CEST)",
+      "license": "CC BY-SA 3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Ramoche-Tempel_Schuh_2007.JPG",
+      "fallback": false
+    }
+  ],
+  "zhaji": [
+    {
+      "src": "images/zhaji__0.webp",
+      "caption": "扎基寺",
+      "credit": "Chen Zhi · CC BY 3.0",
+      "author": "Chen Zhi",
+      "license": "CC BY 3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Chengguan,_Lhasa,_Tibet,_China_-_panoramio_(11).jpg",
+      "fallback": false
+    }
+  ],
+  "ganden": [
+    {
+      "src": "images/ganden__0.webp",
+      "caption": "甘丹寺",
+      "credit": "Wikimedia Commons · CC BY-SA 3.0",
+      "author": "Wikimedia Commons",
+      "license": "CC BY-SA 3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Ganden_monastery.jpg",
+      "fallback": false
+    }
+  ],
+  "zhayeba": [
+    {
+      "src": "images/zhayeba__0.webp",
+      "caption": "扎叶巴寺旧址（1993年照片）",
+      "credit": "en:user:John Hill · CC BY-SA 3.0",
+      "author": "en:user:John Hill",
+      "license": "CC BY-SA 3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Monastery_ruins,_Yerpa_1993.JPG",
+      "fallback": false
+    }
+  ],
+  "tsurphu": [
+    {
+      "src": "images/tsurphu__0.webp",
+      "caption": "楚布寺",
+      "credit": "McKay Savage from Chennai, India · CC BY 2.0",
+      "author": "McKay Savage from Chennai, India",
+      "license": "CC BY 2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Tibet_-_Tsurpu_Monastery_1.jpg",
+      "fallback": false
+    }
+  ],
+  "sijinla": [
+    {
+      "src": "images/yamdrok__0.webp",
+      "caption": "高山湖泊景观（思金拉措区域示意）",
+      "credit": "Alassb777 · CC BY 4.0",
+      "author": "Alassb777",
+      "license": "CC BY 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:LAC_YAMDROK.jpg",
+      "fallback": false
+    }
+  ],
+  "linzhou-tiger": [
+    {
+      "src": "images/linzhou-tiger__0.webp",
+      "caption": "黑颈鹤（示意）",
+      "credit": "孟宪伟 · CC BY 3.0",
+      "author": "孟宪伟",
+      "license": "CC BY 3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:%E9%BB%91%E9%A2%88%E9%B9%A4-%E8%8D%89%E6%B5%B7.jpg",
+      "fallback": false
+    }
+  ],
+  "linzhou-kazi": [
+    {
+      "src": "images/linzhou-kazi__0.webp",
+      "caption": "黑颈鹤（示意，卡孜水库也是越冬地）",
+      "credit": "孟宪伟 · CC BY 3.0",
+      "author": "孟宪伟",
+      "license": "CC BY 3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:%E9%BB%91%E9%A2%88%E9%B9%A4-%E8%8D%89%E6%B5%B7.jpg",
+      "fallback": false
+    }
+  ],
+  "yamdrok": [
+    {
+      "src": "images/yamdrok__0.webp",
+      "caption": "羊卓雍错",
+      "credit": "Alassb777 · CC BY 4.0",
+      "author": "Alassb777",
+      "license": "CC BY 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:LAC_YAMDROK.jpg",
+      "fallback": false
+    }
+  ],
+  "yangbajain": [
+    {
+      "src": "images/yangbajain__0.webp",
+      "caption": "羊八井草原（示意）",
+      "credit": "Mckaysavage · CC BY 2.0",
+      "author": "Mckaysavage",
+      "license": "CC BY 2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:YangpachenValley.jpg",
+      "fallback": false
+    }
+  ],
+  "damxung-town": [
+    {
+      "src": "images/damxung-town__0.webp",
+      "caption": "当雄县城（当曲卡镇）",
+      "credit": "Baycrest · CC BY-SA 2.5",
+      "author": "Baycrest",
+      "license": "CC BY-SA 2.5",
+      "source": "https://commons.wikimedia.org/wiki/File:Dangquka_Town.jpg",
+      "fallback": false
+    }
+  ],
+  "nagenla-pass": [
+    {
+      "src": "images/nagenla-pass__0.webp",
+      "caption": "那根拉山口经幡",
+      "credit": "mayanming · CC BY-SA 3.0",
+      "author": "mayanming",
+      "license": "CC BY-SA 3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:%E9%82%A3%E6%A0%B9%E6%8B%89%E5%B1%B1%E5%8F%A3_-_panoramio.jpg",
+      "fallback": false
+    },
+    {
+      "src": "images/nagenla-pass__1.webp",
+      "caption": "从那根拉山口俯瞰纳木错",
+      "credit": "Mario Biondi writer · CC BY-SA 4.0",
+      "author": "Mario Biondi writer",
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Namtso_from_Lakenla.png",
+      "fallback": false
+    }
+  ],
+  "namtso-tashi": [
+    {
+      "src": "images/namtso-tashi__0.webp",
+      "caption": "纳木错与念青唐古拉雪山",
+      "credit": "McKay Savage · CC BY 2.0",
+      "author": "McKay Savage",
+      "license": "CC BY 2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Namtso_2006.jpg",
+      "fallback": false
+    }
+  ],
+  "tashi-temple": [
+    {
+      "src": "images/tashi-temple__0.webp",
+      "caption": "扎西岛的圣石与湖岸（扎西寺旁）",
+      "credit": "Wikimedia Commons · CC BY-SA 3.0",
+      "author": "Wikimedia Commons",
+      "license": "CC BY-SA 3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Tashi_Dor.jpg",
+      "fallback": false
+    }
+  ],
+  "tashi-stones": [
+    {
+      "src": "images/tashi-stones__0.webp",
+      "caption": "扎西岛湖畔圣石",
+      "credit": "Peter Vigier · CC BY 2.5",
+      "author": "Peter Vigier",
+      "license": "CC BY 2.5",
+      "source": "https://commons.wikimedia.org/wiki/File:Namtso-and-holy-rock.jpg",
+      "fallback": false
+    }
+  ],
+  "tashi-east-reef": [
+    {
+      "src": "images/tashi-east-reef__0.webp",
+      "caption": "纳木错湖岸（东侧礁石群示意）",
+      "credit": "McKay Savage · CC BY 2.0",
+      "author": "McKay Savage",
+      "license": "CC BY 2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Namtso_2006.jpg",
+      "fallback": false
+    }
+  ],
+  "shigatse-station": [
+    {
+      "src": "images/shigatse-station__0.webp",
+      "caption": "日喀则站",
+      "credit": "钉钉 · CC BY-SA 4.0",
+      "author": "钉钉",
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Shigatse_Railway_Station.jpg",
+      "fallback": false
+    }
+  ],
+  "tashilhunpo": [
+    {
+      "src": "images/tashilhunpo__0.webp",
+      "caption": "扎什伦布寺全景",
+      "credit": "Antoine Taveneaux · CC BY-SA 3.0",
+      "author": "Antoine Taveneaux",
+      "license": "CC BY-SA 3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Tashilhunpo11.jpg",
+      "fallback": false
+    }
+  ],
+  "shigatse-dzong": [
+    {
+      "src": "images/shigatse-dzong__0.webp",
+      "caption": "日喀则宗堡",
+      "credit": "钉钉 · CC BY-SA 4.0",
+      "author": "钉钉",
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Shigatse_Dzong_5.jpg",
+      "fallback": false
+    }
+  ],
+  "shalu": [
+    {
+      "src": "images/shalu__0.webp",
+      "caption": "夏鲁寺",
+      "credit": "Hiroki Ogawa · CC BY 3.0",
+      "author": "Hiroki Ogawa",
+      "license": "CC BY 3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Shalu_Monastery_Shigatse_Tibet_China_%E8%A5%BF%E8%97%8F_%E6%97%A5%E5%96%80%E5%88%99_%E5%A4%8F%E9%B2%81%E5%AF%BA_-_panoramio.jpg",
+      "fallback": false
+    }
+  ],
+  "pelkor-kumbum": [
+    {
+      "src": "images/pelkor-kumbum__0.webp",
+      "caption": "白居寺与十万佛塔",
+      "credit": "Luca Galuzzi ( Lucag ) · CC BY-SA 2.5",
+      "author": "Luca Galuzzi ( Lucag )",
+      "license": "CC BY-SA 2.5",
+      "source": "https://commons.wikimedia.org/wiki/File:IMG_1800_Gyantze_Kum_Bum_Palkhor_Choide.jpg",
+      "fallback": false
+    }
+  ],
+  "gyantse-dzong": [
+    {
+      "src": "images/gyantse-dzong__0.webp",
+      "caption": "江孜宗山古堡",
+      "credit": "Göran Höglund (Kartläsarn) from Gothenburg, Sweden · CC BY 2.0",
+      "author": "Göran Höglund (Kartläsarn) from Gothenburg, Sweden",
+      "license": "CC BY 2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Tibet_Gyantse.jpg",
+      "fallback": false
+    }
+  ],
+  "pala-manor": [
+    {
+      "src": "images/pala-manor__0.webp",
+      "caption": "帕拉庄园",
+      "credit": "Richard Mortel · CC BY 2.0",
+      "author": "Richard Mortel",
+      "license": "CC BY 2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Pala_Manor,_near_Gyantse,_Tibet_(1).jpg",
+      "fallback": false
+    }
+  ],
+  "sakya": [
+    {
+      "src": "images/sakya__0.webp",
+      "caption": "萨迦寺",
+      "credit": "Antoine Taveneaux · CC BY-SA 3.0",
+      "author": "Antoine Taveneaux",
+      "license": "CC BY-SA 3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Sakya_monastery6.jpg",
+      "fallback": false
+    }
+  ],
+  "manla-simila": [
+    {
+      "src": "images/manla-simila__0.webp",
+      "caption": "斯米拉山口经幡（Sim La，4330m）",
+      "credit": "Gerd Eichmann · CC BY-SA 4.0",
+      "author": "Gerd Eichmann",
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Sim_La-06-Passhoehe_4330m-2014-gje.jpg",
+      "fallback": false
+    }
+  ],
+  "gawula-pass": [
+    {
+      "src": "images/manla-simila__0.webp",
+      "caption": "高山山口与经幡（珠峰线区域示意）",
+      "credit": "Gerd Eichmann · CC BY-SA 4.0",
+      "author": "Gerd Eichmann",
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Sim_La-06-Passhoehe_4330m-2014-gje.jpg",
+      "fallback": false
+    }
+  ],
+  "rongbuk": [
+    {
+      "src": "images/rongbuk__0.webp",
+      "caption": "绒布寺与珠峰",
+      "credit": "Oldmanisold · CC BY-SA 4.0",
+      "author": "Oldmanisold",
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Rongbuk_Monastery_L1080321.jpg",
+      "fallback": false
+    }
+  ],
+  "everest-ebc": [
+    {
+      "src": "images/everest-ebc__0.webp",
+      "caption": "珠峰北坡（从西藏一侧）",
+      "credit": "Luca Galuzzi ( Lucag ) · CC BY-SA 3.0",
+      "author": "Luca Galuzzi ( Lucag )",
+      "license": "CC BY-SA 3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Everest_North_Face_toward_Base_Camp_Tibet_Luca_Galuzzi_2006_edit_1.jpg",
+      "fallback": false
+    }
+  ],
+  "qilin-gorge": [
+    {
+      "src": "images/grand-canyon__0.webp",
+      "caption": "高原峡谷景观（奇林峡区域示意）",
+      "credit": "Jiang Jianhua · CC BY-SA 4.0",
+      "author": "Jiang Jianhua",
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:%E9%9B%85%E9%B2%81%E8%97%8F%E5%B8%83%E5%A4%A7%E5%B3%A1%E8%B0%B7Q30026988.jpg",
+      "fallback": false
+    }
+  ]
+}

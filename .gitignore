@@ -1,0 +1,14 @@
+node_modules/
+dist/
+work/
+_research/
+exports/
+examples/exports/
+release/
+tibet-trip-map.html
+
+# Local browser and editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

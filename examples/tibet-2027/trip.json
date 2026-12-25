@@ -1,0 +1,124 @@
+{
+  "id": "tibet-trip-map-2027",
+  "title": "西藏冬游 · 可编辑旅行地图",
+  "eyebrow": "TIBET WINTER TRIP · 2027",
+  "dates": "2027.01.07–01.15",
+  "dateLabel": "1月7日–15日",
+  "route": "广州 ✈ 林芝 → 拉萨 → 纳木措 ｜ 日喀则可选",
+  "note": "地图点位与路程为行程规划参考，不是实时导航；冬季出行前请核对官方开放、路况和天气。",
+  "storageKey": "tibet-trip-map-2027-v1",
+  "defaultStart": "airport-lzy",
+  "defaultEnd": "lhasa-station",
+  "defaultArea": "其他",
+  "areaOrder": ["林芝", "拉萨", "日喀则", "纳木措", "其他"],
+  "areaLabels": {
+    "其他": "其他（三地之外）"
+  },
+  "endpointOrder": [
+    "airport-lzy",
+    "nyingchi-station",
+    "lhasa-station",
+    "shigatse-station",
+    "bayi-town",
+    "damxung-town",
+    "yangbajain"
+  ],
+  "map": {
+    "center": [29.86, 92.55],
+    "zoom": 8,
+    "minZoom": 6,
+    "maxZoom": 18
+  },
+  "fit": {
+    "excludeAreas": ["其他"],
+    "excludeCategories": ["remote"],
+    "excludePriorities": ["慎选"],
+    "maxZoom": 10
+  },
+  "planner": {
+    "areaOrder": ["林芝", "拉萨", "纳木措", "其他", "日喀则"],
+    "startAreaOrders": {
+      "林芝": ["林芝", "拉萨", "纳木措", "其他", "日喀则"],
+      "拉萨": ["拉萨", "纳木措", "其他", "日喀则", "林芝"],
+      "纳木措": ["纳木措", "拉萨", "其他", "日喀则", "林芝"],
+      "日喀则": ["日喀则", "拉萨", "纳木措", "其他", "林芝"]
+    },
+    "defaultClusterRadiusKm": 12,
+    "clusterRules": {
+      "林芝": { "anchorId": "bayi-town", "radiusKm": 12, "label": "八一镇市区" },
+      "拉萨": { "anchorId": "lhasa-station", "radiusKm": 12, "label": "拉萨市区" },
+      "纳木措": { "anchorId": "namtso-tashi", "radiusKm": 14, "label": "纳木措湖区" },
+      "日喀则": { "anchorId": "shigatse-station", "radiusKm": 12, "label": "日喀则市区" }
+    },
+    "areaProfiles": {
+      "林芝": {
+        "entryAnchorId": "bayi-town",
+        "startAreaEntryAnchorIds": { "林芝": "bayi-town" },
+        "beforeWaypointsIfStartArea": ["bayi-town"],
+        "beforeWaypointsIfStartAreaDifferent": ["nyingchi-station"],
+        "afterWaypoints": ["nyingchi-station"]
+      },
+      "拉萨": {
+        "entryAnchorId": "lhasa-station",
+        "beforeWaypoints": ["lhasa-station"]
+      },
+      "纳木措": {
+        "entryAnchorId": "nagenla-pass",
+        "beforeWaypointsIfStartAreaDifferent": ["lhasa-station"],
+        "routeWaypoints": ["yangbajain", "damxung-town", "nagenla-pass"],
+        "afterWaypoints": ["lhasa-station"]
+      },
+      "其他": {
+        "entryAnchorId": "lhasa-station",
+        "beforeWaypointsIfStartAreaDifferent": ["lhasa-station"],
+        "afterWaypoints": ["lhasa-station"]
+      },
+      "日喀则": {
+        "entryAnchorId": "shigatse-station",
+        "beforeWaypointsIfStartAreaDifferent": ["lhasa-station"],
+        "routeWaypoints": ["shigatse-station"],
+        "afterWaypoints": ["lhasa-station"],
+        "skipAfterWhenEndId": "shigatse-station"
+      }
+    }
+  },
+  "routeLegend": [
+    { "style": "drive", "label": "公路 / 包车段" },
+    { "style": "train", "label": "动车段（林芝 / 日喀则）" },
+    { "style": "namtso", "label": "拉萨 ↔ 纳木措" },
+    { "style": "shigatse", "label": "日喀则环线（可选）" }
+  ],
+  "help": {
+    "title": "这份地图怎么用",
+    "buttonLabel": "开始探索地图",
+    "sections": [
+      {
+        "title": "五步上手",
+        "ordered": [
+          "看：点左侧地点卡片或地图上的图钉查看详情。右上角可切换底图，也可以开关建议路线。",
+          "改：点“编辑地点”进入编辑模式，可拖动图钉或修改名称、类型、备注和坐标。",
+          "加：点“添加地点”，再点地图放置新地点。新地点默认归入“我的地点”。",
+          "留：修改会自动保存在当前浏览器本机。换电脑或想保险时，使用“导出 → JSON 备份”。",
+          "排路线：加入想去的地点后打开“我的行程”，设置起点和终点，再生成推荐路线。在线时会优先匹配公开道路。"
+        ]
+      },
+      {
+        "title": "关于图片和自选路线",
+        "paragraphs": [
+          "图片、地点数据和页面逻辑会在构建时内嵌到单文件 HTML 中，打开构建结果即可查看。",
+          "自选路线会按地点相对位置组织，附近地点可以合并为一个路线节点。在线时调用公开 OSRM 路网服务绘制道路几何，服务不可用时保留直线示意。",
+          "里程和驾驶时长不含游玩停留、火车或航班，实际出行请用当地导航和交通平台复核。"
+        ]
+      },
+      {
+        "title": "使用边界",
+        "bullets": [
+          "地点和坐标用于行程规划，出发前请核对当地开放状态、路况和天气。",
+          "高海拔、冬季和偏远地区的道路与景区条件变化较快，请给行程留出机动时间。",
+          "地图路线是规划参考，不替代实时导航或现场安全判断。"
+        ]
+      }
+    ],
+    "sources": []
+  }
+}

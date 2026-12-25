@@ -1,0 +1,65 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const root = path.resolve(here, '..');
+const sourceDir = path.join(root, 'src');
+const outputArg = process.argv[2] || path.join('dist', 'index.html');
+const outputPath = path.isAbsolute(outputArg) ? outputArg : path.resolve(root, outputArg);
+const defaultConfigPath = path.join(root, 'examples', 'tibet-2027', 'trip.json');
+const configArg = process.argv[3] || defaultConfigPath;
+const configPath = path.isAbsolute(configArg) ? configArg : path.resolve(root, configArg);
+const read = (p) => fs.readFileSync(p, 'utf8').replace(/^\uFEFF/, '');
+const stripMap = (s) => s
+  .replace(/\/\/# sourceMappingURL=.*$/gm, '')
+  .replace(/\/\*# sourceMappingURL=.*?\*\//g, '');
+const inlineScript = (s) => s.replace(/<\/script/gi, '<\\/script');
+
+const leafletCss = read(path.join(root, 'node_modules/leaflet/dist/leaflet.css'));
+const pluginCss = read(path.join(root, 'node_modules/leaflet.markercluster/dist/MarkerCluster.css'));
+const appCss = read(path.join(sourceDir, 'styles.css'));
+const leafletJs = stripMap(read(path.join(root, 'node_modules/leaflet/dist/leaflet.js')));
+const pluginJs = stripMap(read(path.join(root, 'node_modules/leaflet.markercluster/dist/leaflet.markercluster.js')));
+const routePlannerJs = read(path.join(sourceDir, 'route-planner.js'));
+const appJs = read(path.join(sourceDir, 'app.js'));
+const tripConfig = JSON.parse(read(configPath));
+const configDir = path.dirname(configPath);
+const dataDirArg = process.argv[4] || tripConfig.dataDir || '.';
+const assetsDirArg = process.argv[5] || tripConfig.assetDir || 'assets';
+const dataDir = path.resolve(configDir, dataDirArg);
+const assetsDir = path.resolve(configDir, assetsDirArg);
+const dataFile = (name) => path.join(dataDir, tripConfig.files?.[name] || `${name}.json`);
+const places = JSON.parse(read(dataFile('places')));
+const routes = JSON.parse(read(dataFile('routes')));
+const imageManifest = JSON.parse(read(dataFile('images')));
+const embeddedImages = {};
+for (const [id, entries] of Object.entries(imageManifest)) {
+  embeddedImages[id] = entries.map((entry) => {
+    const bytes = fs.readFileSync(path.join(assetsDir, entry.src));
+    return { ...entry, src: `data:image/webp;base64,${bytes.toString('base64')}` };
+  });
+}
+
+let html = read(path.join(sourceDir, 'template.html'));
+
+function put(token, value) {
+  if (!html.includes(token)) throw new Error(`Template token not found: ${token}`);
+  html = html.replace(token, () => value);
+}
+
+put('/*__LEAFLET_CSS__*/', leafletCss);
+put('/*__PLUGIN_CSS__*/', pluginCss);
+put('/*__APP_CSS__*/', appCss);
+put('/*__APP_CONFIG__*/null', JSON.stringify(tripConfig));
+put('/*__TRIP_DATA__*/null', JSON.stringify(places));
+put('/*__ROUTE_DATA__*/null', JSON.stringify(routes));
+put('/*__IMAGE_DATA__*/null', JSON.stringify(embeddedImages));
+put('/*__LEAFLET_JS__*/', inlineScript(leafletJs));
+put('/*__PLUGIN_JS__*/', inlineScript(pluginJs));
+put('/*__ROUTE_PLANNER_JS__*/', inlineScript(routePlannerJs));
+put('/*__APP_JS__*/', inlineScript(appJs));
+
+fs.mkdirSync(path.dirname(outputPath), { recursive: true });
+fs.writeFileSync(outputPath, html, 'utf8');
+console.log(`Built ${outputPath} (${(Buffer.byteLength(html) / 1024).toFixed(1)} KB; ${places.length} places; ${routes.length} route legs; config ${path.relative(root, configPath)})`);
