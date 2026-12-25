@@ -1,30 +1,51 @@
 # 可扩展旅行地图
 
 [![Build map](https://github.com/Dawn-zxj/travel-map/actions/workflows/build.yml/badge.svg)](https://github.com/Dawn-zxj/travel-map/actions/workflows/build.yml)
+[![Latest release](https://img.shields.io/github/v/release/Dawn-zxj/travel-map?display_name=tag)](https://github.com/Dawn-zxj/travel-map/releases/latest)
 
-这是一个配置驱动的旅行地图框架。地点、日期、图片、起点、终点、区域顺序和路线规则都放在旅行数据包中，页面逻辑可以复用到不同地区和不同类型的旅行项目。
+这个项目起于一个实际的旅行规划问题。准备去西藏时，我让 agent 调查地区、景点、交通和注意事项，得到的表格信息很丰富，却很难直观看出地点之间的空间关系，也不容易比较哪些景点应该保留、哪些可以放弃，更难把取舍结果安排成一条顺路的行程。
 
-## 直接试用西藏示例
+旅行地图把 agent 的调查结果放回地图上。你可以看到景点在哪里，按地区筛选，先加入想去的地点，再隐藏暂时不考虑的地点，最后设置起点和终点生成路线。地图让“查资料、做取舍、排路线”连成一个可操作的过程。
 
-西藏数据保留为完整示例，适合先打开成品了解交互，再查看数据包如何组织。
+项目本身采用配置驱动的结构。换成其他地区、其他出发地、日期和景点时，主要修改旅行数据包，页面交互和路线规划代码可以继续复用。它也适合让其他 agent 根据一份调查结果快速生成自己的旅行地图。
 
-- [下载可直接打开的西藏地图 HTML](https://github.com/Dawn-zxj/travel-map/releases/latest/download/tibet-trip-map-2027.html)
-- [下载西藏地图和说明压缩包](https://github.com/Dawn-zxj/travel-map/releases/latest/download/tibet-trip-map-2027.zip)
-- [查看西藏示例数据包](examples/tibet-2027/)
+## 先看西藏示例
 
-HTML 文件打开后可以离线浏览地点、图片、筛选结果和已保存的编辑。地图底图和在线道路路线需要联网。
+西藏版本是一份完整、可直接尝试的示例，包含 66 个地点、路线数据、图片、图片来源和行程规划规则。
 
-## 三步制作自己的地图
+<p>
+  <a href="https://github.com/Dawn-zxj/travel-map/releases/latest/download/tibet-trip-map-2027.html"><strong>打开西藏地图 HTML</strong></a>
+  ·
+  <a href="https://github.com/Dawn-zxj/travel-map/releases/latest/download/tibet-trip-map-2027.zip"><strong>下载完整示例 ZIP</strong></a>
+  ·
+  <a href="examples/tibet-2027/"><strong>查看示例数据</strong></a>
+</p>
 
-先复制最小模板，再修改数据，最后构建单文件页面。
+HTML 文件下载后可以直接双击打开。地点、图片、筛选、编辑、行程整理和导入导出可以离线使用，地图底图和在线道路路线需要联网。
 
-```sh
+### 地图总览
+
+![西藏示例地图总览](docs/images/preview.png)
+
+### 选点后生成路线
+
+| 行程面板 | 沿公路路线 | 手机端 |
+|---|---|---|
+| ![行程面板](docs/images/preview-route.png) | ![沿公路路线](docs/images/preview-route-map.png) | ![手机端](docs/images/preview-mobile.png) |
+
+## 其他地区怎么开始
+
+复制最小模板，修改地点数据，构建一份新的单文件地图。
+
+### Windows PowerShell
+
+```powershell
 Copy-Item -Recurse examples/starter trips/my-trip
 node scripts/validate-data.mjs trips/my-trip/trip.json
 node scripts/build.mjs dist/my-trip.html trips/my-trip/trip.json
 ```
 
-macOS 或 Linux 可以使用下面的复制命令。
+### macOS 或 Linux
 
 ```sh
 cp -R examples/starter trips/my-trip
@@ -32,7 +53,7 @@ node scripts/validate-data.mjs trips/my-trip/trip.json
 node scripts/build.mjs dist/my-trip.html trips/my-trip/trip.json
 ```
 
-构建结果是一个可以直接发送给他人的 HTML 文件。构建脚本会把页面代码、Leaflet、地点数据和图片全部内嵌进去。
+构建结果是一个可以直接发送给他人的 HTML 文件。页面代码、Leaflet、地点数据和图片都会内嵌到文件中。
 
 ## 数据包结构
 
@@ -71,7 +92,7 @@ pnpm release:zip
 
 `pnpm build` 默认构建西藏示例。`pnpm build:starter` 构建最小模板。其他数据包可以把 `trip.json` 作为 `scripts/build.mjs` 的第二个参数传入。
 
-`pnpm validate` 会检查默认示例。检查其他数据包时运行 `node scripts/validate-data.mjs path/to/trip.json`。它会检查地点 id、坐标、配置引用和图片文件，减少交给其他 agent 后才发现路径错误的情况。
+`pnpm validate` 会检查默认示例。检查其他数据包时运行 `node scripts/validate-data.mjs path/to/trip.json`。它会检查地点 id、坐标、配置引用和图片文件，减少 agent 生成数据后才发现路径错误的情况。
 
 ## 交互能力
 
