@@ -397,7 +397,7 @@
         overlay.on('error', () => {
           if (ui.base === 'art') {
             setBase('road');
-            toast('内置手绘底图加载失败，已切换到在线路网', 'error');
+            toast('离线底图加载失败，已切换到在线路网', 'error');
           }
         });
         return overlay;
@@ -412,7 +412,7 @@
         toast('在线底图不可用，已切换到离线底图', 'error');
       } else {
         toast(hasOfflineBase()
-          ? '在线底图暂时无法加载，当前可使用“手绘”底图'
+          ? '在线底图暂时无法加载，当前可使用内嵌离线底图'
           : '在线底图暂时无法加载，请检查网络后重试', 'error');
       }
       setTimeout(() => { onlineTileErrorNotified = false; }, 16000);

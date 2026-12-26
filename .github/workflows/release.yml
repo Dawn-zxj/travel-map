@@ -31,7 +31,13 @@ jobs:
         run: |
           cp dist/index.html release/tibet-trip-map-2027.html
           cp dist/north-xinjiang.html release/north-xinjiang.html
-      - name: Create GitHub release
+      - name: Publish GitHub release assets
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "${GITHUB_REF_NAME}" release/tibet-trip-map-2027.html release/tibet-trip-map-2027.zip release/north-xinjiang.html release/north-xinjiang.zip --generate-notes --title "${GITHUB_REF_NAME}"
+        run: |
+          assets=(release/tibet-trip-map-2027.html release/tibet-trip-map-2027.zip release/north-xinjiang.html release/north-xinjiang.zip)
+          if gh release view "$GITHUB_REF_NAME" > /dev/null; then
+            gh release upload "$GITHUB_REF_NAME" "${assets[@]}" --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" "${assets[@]}" --generate-notes --title "$GITHUB_REF_NAME"
+          fi

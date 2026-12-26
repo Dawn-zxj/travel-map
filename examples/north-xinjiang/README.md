@@ -20,7 +20,7 @@ node scripts/validate-data.mjs examples/north-xinjiang/trip.json
 node scripts/build.mjs dist/beijiang-travel-map.html examples/north-xinjiang/trip.json
 ```
 
-构建结果是一个自包含 HTML。首次打开、地点详情、照片、建议路线和手绘底图可离线使用；切换“路网 / 卫星”在线底图或生成新的自选公路路线时需要联网。
+构建结果是一个自包含 HTML。首次打开、地点详情、照片、建议路线和内嵌底图可离线使用；切换“路网 / 卫星”在线底图或生成新的自选公路路线时需要联网。
 
 ## 数据说明
 
