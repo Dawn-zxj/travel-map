@@ -24,7 +24,24 @@ await wait(2200);
 assert.equal(await page.title(), '西藏冬游 · 可编辑旅行地图');
 assert.equal(await countCards(), 66);
 assert.equal(await page.locator('.trip-pin').count() > 0, true);
+assert.equal(await page.locator('#btnArt').isVisible(), true);
+assert.equal(await page.locator('#btnArt').getAttribute('aria-pressed'), 'true');
+assert.ok(await page.locator('.leaflet-image-layer').count() > 0);
 console.log('✓ initial 66 places and markers rendered');
+
+// A browser offline event should switch an online basemap back to the embedded layer.
+await page.locator('#btnRoad').click();
+await page.evaluate(() => window.dispatchEvent(new Event('offline')));
+await wait(300);
+assert.equal(await page.locator('#btnArt').getAttribute('aria-pressed'), 'true');
+assert.ok(await page.locator('.leaflet-image-layer').count() > 0);
+console.log('✓ offline event falls back to embedded basemap');
+
+await page.locator('#btnRoad').click();
+await page.evaluate(() => document.querySelector('.leaflet-tile')?.dispatchEvent(new Event('error')));
+await wait(300);
+assert.equal(await page.locator('#btnArt').getAttribute('aria-pressed'), 'true');
+console.log('✓ tile error falls back to embedded basemap');
 
 // Area filter
 await page.locator('button[data-area="拉萨"]').click();

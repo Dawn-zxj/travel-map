@@ -1,6 +1,6 @@
 {
   "name": "travel-map",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "description": "A configurable single-file travel map with editable places and road itineraries.",
   "type": "module",
   "engines": {

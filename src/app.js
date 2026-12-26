@@ -172,6 +172,10 @@
     return MAP_COORDINATE_SYSTEM === 'gcj02' ? gcj02ToWgs84(lat, lng) : [lat, lng];
   }
 
+  function hasOfflineBase() {
+    return Boolean(APP_CONFIG.offlineBase && APP_CONFIG.offlineBase.dataUrl);
+  }
+
   function newId(prefix = 'place') {
     return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
   }
@@ -307,8 +311,7 @@
       ? MAP_CONFIG.center.map(Number) : [];
     const center = configuredCenter.length >= 2 && configuredCenter.every(Number.isFinite)
       ? toMapCoordinates(configuredCenter[0], configuredCenter[1]) : [20, 0];
-    const hasOfflineBase = Boolean(APP_CONFIG.offlineBase && APP_CONFIG.offlineBase.dataUrl);
-    ui.base = hasOfflineBase ? 'art' : 'road';
+    ui.base = hasOfflineBase() ? 'art' : 'road';
     map = L.map('map', {
       center,
       zoom: Number(MAP_CONFIG.zoom) || 3,
@@ -404,7 +407,14 @@
     function noteOnlineError() {
       if (onlineTileErrorNotified) return;
       onlineTileErrorNotified = true;
-      toast('在线底图暂时无法加载，切回“手绘”即可离线查看', 'error');
+      if (hasOfflineBase() && ui.base !== 'art') {
+        setBase('art');
+        toast('在线底图不可用，已切换到离线底图', 'error');
+      } else {
+        toast(hasOfflineBase()
+          ? '在线底图暂时无法加载，当前可使用“手绘”底图'
+          : '在线底图暂时无法加载，请检查网络后重试', 'error');
+      }
       setTimeout(() => { onlineTileErrorNotified = false; }, 16000);
     }
     function online(layer) {
@@ -425,7 +435,7 @@
   }
 
   function setBase(kind) {
-    if (kind === 'art' && !(APP_CONFIG.offlineBase && APP_CONFIG.offlineBase.dataUrl)) kind = 'road';
+    if (kind === 'art' && !hasOfflineBase()) kind = 'road';
     if (kind === ui.base) return;
     ui.base = kind;
     dom.btnArt.classList.toggle('active', kind === 'art');
@@ -2033,6 +2043,12 @@ ${wpts}
     dom.btnArt.addEventListener('click', () => setBase('art'));
     dom.btnRoad.addEventListener('click', () => setBase('road'));
     dom.btnSat.addEventListener('click', () => setBase('sat'));
+    window.addEventListener('offline', () => {
+      if (hasOfflineBase() && ui.base !== 'art') {
+        setBase('art');
+        toast('网络已断开，已切换到离线底图');
+      }
+    });
     dom.btnRoutes.addEventListener('click', toggleRoutes);
     dom.btnReset.addEventListener('click', resetMap);
     dom.btnImport.addEventListener('click', () => {
@@ -2138,6 +2154,7 @@ ${wpts}
     document.addEventListener('keydown', (event) => {
       if (event.key === 'Escape' && !document.querySelector('dialog[open]')) {
         if (ui.addMode) exitAddMode();
+        map.closePopup();
         if (!dom.mobileSheet.hidden) closeSheet();
       }
     });
@@ -2158,6 +2175,7 @@ ${wpts}
       'itinerarySummary', 'itineraryClear', 'itineraryGenerate', 'tripStart', 'tripEnd'
     ];
     for (const id of ids) dom[id] = $(id);
+    dom.btnArt.hidden = !hasOfflineBase();
     const loaded = loadInitialState();
     state.places = loaded.places;
     state.itinerary = loaded.itinerary || [];

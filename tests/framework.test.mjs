@@ -32,6 +32,8 @@ assert.match(tibetHtml, /西藏冬游/);
 assert.match(tibetHtml, /autonavi\.com/);
 assert.match(tibetHtml, /"coordinateSystem":"gcj02"/);
 assert.match(tibetHtml, /在高德搜索/);
+assert.match(tibetHtml, /"offlineBase"/);
+assert.match(tibetHtml, /data:image\/webp;base64/);
 
 assert.match(run('scripts/validate-data.mjs', northConfig), /VALID .*40 places/);
 run('scripts/build.mjs', northOutput, northConfig);
