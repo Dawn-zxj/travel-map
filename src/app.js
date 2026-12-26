@@ -27,7 +27,7 @@
     photo: { label: '小众机位', glyph: '◎', color: '#118c96' },
     seasonal: { label: '季节限定', glyph: '✦', color: '#b5852d' },
     remote: { label: '远线备选', glyph: '▲', color: '#71808f' },
-    hub: { label: '交通住宿', glyph: '◆', color: '#8b6946' },
+    hub: { label: '交通节点', glyph: '◆', color: '#8b6946' },
     custom: { label: '我的地点', glyph: '＋', color: '#b34a70' }
   };
   const configuredAreas = Array.isArray(APP_CONFIG.areaOrder) ? APP_CONFIG.areaOrder.filter(Boolean) : [];
@@ -80,6 +80,7 @@
   let customRoadSegments = new Map();
   let plannedRoutePath = null;
   let plannedRouteGroups = [];
+  let plannedOvernights = [];
   let onlineTileErrorNotified = false;
   const markerMap = new Map();
   let toastTimer;
@@ -196,7 +197,8 @@
   }
 
   function cloneInitial() {
-    return JSON.parse(JSON.stringify(INITIAL_PLACES));
+    const usedIds = new Set();
+    return INITIAL_PLACES.map((place) => normalizePlace(place, usedIds)).filter(Boolean);
   }
 
   function normalizePlace(raw, usedIds) {
@@ -226,6 +228,9 @@
       description: String(raw.description ?? raw.desc ?? '').trim().slice(0, 800),
       winter: String(raw.winter || '').trim().slice(0, 500),
       source: safeUrl(raw.source || ''),
+      mapVisible: raw.mapVisible !== false,
+      overnightRecommended: raw.overnightRecommended === true,
+      overnightNote: String(raw.overnightNote || '').trim().slice(0, 240),
       hidden: raw.hidden === true
     };
   }
@@ -242,12 +247,25 @@
           if (places.length) {
             let migrated = false;
             // v1 -> v2: keep the user's edits while adding newly supplied Shigatse places.
-            if ((Number(parsed.dataVersion) || 1) < DATA_VERSION) {
+            const needsPlaceFieldMigration = incoming.some((place) => (
+              place && (place.mapVisible === undefined || place.overnightRecommended === undefined)
+            ));
+            if ((Number(parsed.dataVersion) || 1) < DATA_VERSION || needsPlaceFieldMigration) {
               const existingIds = new Set(places.map((p) => p.id));
               for (const initial of INITIAL_PLACES) {
                 if (!existingIds.has(initial.id)) {
                   const added = normalizePlace(initial, used);
                   if (added) places.push(added);
+                }
+              }
+              const initialById = new Map(INITIAL_PLACES.map((place) => [place.id, place]));
+              for (const place of places) {
+                const initial = initialById.get(place.id);
+                if (!initial) continue;
+                if (initial.mapVisible === false) place.mapVisible = false;
+                if (initial.overnightRecommended === true) {
+                  place.overnightRecommended = true;
+                  place.overnightNote = initial.overnightNote || place.overnightNote;
                 }
               }
               migrated = true;
@@ -492,7 +510,7 @@
     renderMarkers(visible);
     renderCustomRoute();
     updateTripBar();
-    if (options.fit) fitPlaces(visible.filter((p) => !p.hidden));
+    if (options.fit) fitPlaces(visible.filter((p) => !p.hidden && p.mapVisible !== false));
   }
 
   function renderAreaTabs() {
@@ -536,7 +554,7 @@
           <span class="card-main">
             <span class="card-line"><span class="card-name">${esc(p.name)}</span>${badge}</span>
             <span class="card-route">${esc(route)}</span>
-            <span class="card-meta"><span>${meta.label}</span>${p.stay ? `<span class="card-stay">${p.category === 'hub' ? `交通节点 · ${esc(p.stay)}` : `◷ 建议游玩 ${esc(p.stay)}`}</span>` : ''}</span>
+            <span class="card-meta"><span>${meta.label}</span>${p.stay ? `<span class="card-stay">${p.category === 'hub' ? `交通节点 · ${esc(p.stay)}` : `◷ 建议游玩 ${esc(p.stay)}`}</span>` : ''}${p.overnightRecommended ? '<span class="overnight-chip">建议周边住宿</span>' : ''}</span>
           </span>
           <span class="card-actions">
             <button type="button" class="trip-toggle${selected ? ' is-selected' : ''}" data-toggle-id="${esc(p.id)}" data-toggle-kind="card" aria-pressed="${selected}" aria-label="${selected ? `将${esc(p.name)}从行程移除` : `将${esc(p.name)}加入行程`}" title="${selected ? '已加入 · 点击移除' : '加入我的行程'}">${selected ? '✓' : '＋'}</button>
@@ -560,7 +578,8 @@
       else if (p.id === state.tripStart) orderBadge = '<span class="order-badge endpoint">起</span>';
       else if (p.id === state.tripEnd) orderBadge = '<span class="order-badge endpoint end">终</span>';
     }
-    const html = `<div class="trip-pin${isHub ? ' is-hub' : ''}${topClass}" style="--pin-color:${meta.color}"><span class="pin-glyph">${meta.glyph}</span>${orderBadge}</div>`;
+    const overnightBadge = p.overnightRecommended ? '<span class="overnight-pin" title="建议在景点周边住宿">宿</span>' : '';
+    const html = `<div class="trip-pin${isHub ? ' is-hub' : ''}${topClass}" style="--pin-color:${meta.color}"><span class="pin-glyph">${meta.glyph}</span>${overnightBadge}${orderBadge}</div>`;
     return L.divIcon({
       className: 'trip-div-icon',
       html,
@@ -582,7 +601,7 @@
   }
 
   function renderMarkers(visible) {
-    visible = visible.filter((p) => !p.hidden);
+    visible = visible.filter((p) => !p.hidden && p.mapVisible !== false);
     if (clusterLayer) {
       map.removeLayer(clusterLayer);
       clusterLayer = null;
@@ -695,6 +714,7 @@
     const badges = [
       `<span class="popup-tag" style="--tag-color:${meta.color}">${meta.glyph} ${meta.label}</span>`,
       `<span class="popup-tag plain">${esc(areaLabel(p.area))}</span>`,
+      p.overnightRecommended ? '<span class="popup-tag overnight-tag">建议周边住宿</span>' : '',
       p.hidden ? '<span class="popup-tag hidden-tag">已隐藏</span>' : '',
       p.priority === '首选' ? '<span class="popup-tag top">首选</span>' : (p.priority === '慎选' ? '<span class="popup-tag caution">慎选</span>' : '')
     ].join('');
@@ -710,6 +730,7 @@
         <div class="popup-badges">${badges}</div>
         <h3>${esc(p.name)}</h3>
         <div class="popup-time"><span>◷</span>${esc(stayDisplay)}</div>
+        ${p.overnightRecommended && p.overnightNote ? `<p class="overnight-note">${esc(p.overnightNote)}</p>` : ''}
         ${p.route ? `<p class="popup-route"><span>位置</span>${esc(p.route)}</p>` : ''}
         ${p.description ? `<p class="popup-desc">${esc(p.description)}</p>` : ''}
         ${p.winter ? `<div class="popup-winter"><strong>出行贴士</strong><span>${esc(p.winter)}</span></div>` : ''}
@@ -827,6 +848,7 @@
     const plan = buildRoutePlan(state.itinerary, state.tripStart, state.tripEnd, respectOrder);
     plannedRoutePath = plan.path;
     plannedRouteGroups = plan.groups;
+    plannedOvernights = plan.overnights || [];
     return plan;
   }
   function summarizePath(path) {
@@ -852,6 +874,7 @@
     const plan = buildRoutePlan(selectedIds, startId, endId, false);
     plannedRoutePath = plan.path;
     plannedRouteGroups = plan.groups;
+    plannedOvernights = plan.overnights || [];
     return plan.orderedIds.length ? plan.orderedIds : selectedIds.slice();
   }
 
@@ -1098,12 +1121,15 @@
       const groupingHint = grouped.length
         ? `附近景点已合并为 ${grouped.length} 个路线节点（${grouped.map((group) => `${esc(group.label)} ${group.ids.length} 个`).join('、')}）。`
         : '';
+      const overnightHtml = plannedOvernights.length
+        ? `<div class="overnight-plan"><strong>建议过夜点</strong><div>${plannedOvernights.map((item) => `<span><b>${esc(item.place.name)}</b><small>${esc(item.note)}</small></span>`).join('')}</div><p>这是根据景点资料给出的周边住宿建议，不代表具体酒店或实时房态。优先在景点附近住宿，减少当天往返。</p></div>`
+        : '';
       dom.itinerarySummary.innerHTML = `<div class="summary-stats">
           <div><strong>${stats.km} km</strong><span>公路里程估算</span></div>
           <div><strong>${stats.hours} 小时</strong><span>纯驾驶估算</span></div>
           <div><strong>${selected.length} 站</strong><span>自选景点</span></div>
         </div>
-        <p>${groupingHint}${stats.matchedLegs === stats.totalLegs ? '已按公开路网几何绘制路线。' : '在线时按公开路网匹配，未匹配的路段保留直线示意。'} 里程和时长不含游玩停留、火车或航班，出发前仍请用当地导航和交通平台复核。</p>`;
+        <p>${groupingHint}${stats.matchedLegs === stats.totalLegs ? '已按公开路网几何绘制路线。' : '在线时按公开路网匹配，未匹配的路段保留直线示意。'} 里程和时长不含游玩停留、火车或航班，出发前仍请用当地导航和交通平台复核。</p>${overnightHtml}`;
       dom.itinerarySummary.hidden = false;
     } else {
       dom.itineraryRouteLine.textContent = '';
@@ -1132,6 +1158,7 @@
       state.routeGenerated = false;
       plannedRoutePath = null;
       plannedRouteGroups = [];
+      plannedOvernights = [];
       customRouteRequestId += 1;
       customRoadSegments = new Map();
       customRouteStatus = 'idle';
@@ -1163,6 +1190,7 @@
         state.routeGenerated = false;
         plannedRoutePath = null;
         plannedRouteGroups = [];
+        plannedOvernights = [];
         customRouteStatus = 'idle';
         restoreDefaultRoutesIfAutoHidden();
       }
@@ -1220,6 +1248,7 @@
     state.routeGenerated = false;
     plannedRoutePath = null;
     plannedRouteGroups = [];
+    plannedOvernights = [];
     customRouteRequestId += 1;
     customRoadSegments = new Map();
     customRouteStatus = 'idle';
@@ -1264,6 +1293,7 @@
       state.routeGenerated = false;
       plannedRoutePath = null;
       plannedRouteGroups = [];
+      plannedOvernights = [];
       customRouteRequestId += 1;
       customRoadSegments = new Map();
       customRouteStatus = 'idle';
@@ -1436,6 +1466,8 @@
       dom.fLng.value = p.lng;
       dom.fStay.value = p.stay;
       dom.fRoute.value = p.route;
+      dom.fOvernight.checked = p.overnightRecommended;
+      dom.fOvernightNote.value = p.overnightNote;
       dom.fDesc.value = p.description;
       dom.fWinter.value = p.winter;
       dom.fSource.value = p.source;
@@ -1452,6 +1484,8 @@
       dom.fLng.value = draft ? round6(draft.lng) : '';
       dom.fStay.value = '';
       dom.fRoute.value = '';
+      dom.fOvernight.checked = false;
+      dom.fOvernightNote.value = '';
       dom.fDesc.value = '';
       dom.fWinter.value = '';
       dom.fSource.value = '';
@@ -1496,6 +1530,8 @@
       lng: round6(lng),
       stay: dom.fStay.value.trim(),
       route: dom.fRoute.value.trim(),
+      overnightRecommended: dom.fOvernight.checked,
+      overnightNote: dom.fOvernightNote.value.trim(),
       description: dom.fDesc.value.trim(),
       winter: dom.fWinter.value.trim(),
       source: safeUrl(source)
@@ -1552,6 +1588,7 @@
     state.routeGenerated = false;
     plannedRoutePath = null;
     plannedRouteGroups = [];
+    plannedOvernights = [];
     customRouteRequestId += 1;
     customRoadSegments = new Map();
     customRouteStatus = 'idle';
@@ -1647,7 +1684,9 @@
         const descHtml = `<h3>${esc(p.name)}</h3><p><b>${meta.label} · ${esc(p.area)} · ${esc(p.priority)}</b></p>${p.route ? `<p><b>位置：</b>${esc(p.route)}</p>` : ''}${p.description ? `<p>${esc(p.description)}</p>` : ''}${p.winter ? `<p><b>出行贴士：</b>${esc(p.winter)}</p>` : ''}${p.stay ? `<p><b>建议停留：</b>${esc(p.stay)}</p>` : ''}${p.source ? `<p><a href="${esc(p.source)}">参考链接</a></p>` : ''}`;
         const fields = {
           id: p.id, area: p.area, category: p.category, priority: p.priority,
-          stay: p.stay, route: p.route, description: p.description, winter: p.winter, source: p.source, hidden: p.hidden ? 'true' : 'false'
+          stay: p.stay, route: p.route, description: p.description, winter: p.winter, source: p.source,
+          overnightRecommended: p.overnightRecommended ? 'true' : 'false', overnightNote: p.overnightNote,
+          mapVisible: p.mapVisible === false ? 'false' : 'true', hidden: p.hidden ? 'true' : 'false'
         };
         const ext = Object.entries(fields).map(([k, v]) => `<Data name="${k}"><value>${xmlEsc(v || '')}</value></Data>`).join('');
         return `<Placemark>
@@ -1682,7 +1721,9 @@
         properties: {
           id: p.id, name: p.name, area: p.area, category: p.category,
           priority: p.priority, stay: p.stay, route: p.route,
-          description: p.description, winter: p.winter, source: p.source, hidden: Boolean(p.hidden)
+          description: p.description, winter: p.winter, source: p.source,
+          overnightRecommended: Boolean(p.overnightRecommended), overnightNote: p.overnightNote,
+          mapVisible: p.mapVisible !== false, hidden: Boolean(p.hidden)
         }
       }))
     }, null, 2);
@@ -1709,10 +1750,11 @@ ${wpts}
   }
 
   function buildCsv() {
-    const header = ['name', 'area', 'category', 'priority', 'latitude', 'longitude', 'stay', 'route', 'description', 'winter', 'source', 'hidden'];
+    const header = ['name', 'area', 'category', 'priority', 'latitude', 'longitude', 'stay', 'route', 'description', 'winter', 'source', 'overnightRecommended', 'overnightNote', 'mapVisible', 'hidden'];
     const rows = state.places.map((p) => [
       p.name, p.area, CATEGORY[p.category]?.label || p.category, p.priority,
-      p.lat, p.lng, p.stay, p.route, p.description, p.winter, p.source, p.hidden ? 'true' : 'false'
+      p.lat, p.lng, p.stay, p.route, p.description, p.winter, p.source,
+      p.overnightRecommended ? 'true' : 'false', p.overnightNote, p.mapVisible === false ? 'false' : 'true', p.hidden ? 'true' : 'false'
     ].map(csvCell).join(','));
     return `\uFEFF${header.join(',')}\n${rows.join('\n')}\n`;
   }
@@ -1769,7 +1811,9 @@ ${wpts}
         priority: data.priority || '可加',
         stay: data.stay || '', route: data.route || '',
         description: data.description || stripHtml(descEl?.textContent || ''),
-        winter: data.winter || '', source: data.source || data.url || '', hidden: data.hidden === 'true'
+        winter: data.winter || '', source: data.source || data.url || '',
+        overnightRecommended: data.overnightRecommended === 'true', overnightNote: data.overnightNote || '',
+        mapVisible: data.mapVisible !== 'false', hidden: data.hidden === 'true'
       });
     }
     return items;
@@ -1796,6 +1840,9 @@ ${wpts}
         description: String(pick('description', 'desc', '看点', '备注') || ''),
         winter: String(pick('winter', '出行贴士', '冬季提示') || ''),
         source: String(pick('source', 'url', 'link') || ''),
+        overnightRecommended: pick('overnightRecommended') === true || pick('overnightRecommended') === 'true',
+        overnightNote: String(pick('overnightNote') || ''),
+        mapVisible: pick('mapVisible') !== false && pick('mapVisible') !== 'false',
         hidden: pick('hidden') === true || pick('hidden') === 'true'
       });
     }
@@ -2166,7 +2213,7 @@ ${wpts}
       'clearFilters', 'topOnly', 'selectedOnly', 'showHidden', 'hiddenCount', 'resultCount', 'placeList', 'saveStatus', 'btnReset', 'btnArt', 'btnRoad', 'btnSat',
       'btnRoutes', 'btnHome', 'addBanner', 'btnCancelAdd', 'routeLegend', 'toast', 'btnImport', 'btnExport',
       'btnHelp', 'headerCount', 'documentTitle', 'metaDescription', 'tripEyebrow', 'tripTitle', 'tripSubtitle', 'mapSection', 'itineraryHint', 'routeLegendRows', 'helpContent', 'helpTitle', 'headerCount', 'editDialog', 'editForm', 'editTitle', 'editClose', 'editEyebrow', 'editId',
-      'fName', 'fArea', 'fCategory', 'fPriority', 'fLat', 'fLng', 'fStay', 'fRoute', 'fDesc', 'fWinter', 'fSource',
+      'fName', 'fArea', 'fCategory', 'fPriority', 'fLat', 'fLng', 'fStay', 'fRoute', 'fOvernight', 'fOvernightNote', 'fDesc', 'fWinter', 'fSource',
       'editError', 'editDelete', 'editCancel', 'exportDialog', 'exportClose', 'importDialog', 'importFile',
       'importMerge', 'importReplace', 'importSubmit', 'importCancel', 'importClose', 'importError',
       'helpDialog', 'helpClose', 'helpStart', 'sheetBackdrop', 'mobileSheet', 'sheetClose', 'sheetContent',

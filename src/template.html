@@ -179,6 +179,11 @@
             <input id="fRoute" type="text" maxlength="240" placeholder="例如：八一镇约70km / 1.5–2小时">
           </label>
         </div>
+        <label class="check-field"><input id="fOvernight" type="checkbox"><span>建议在这个景点附近过夜</span></label>
+        <label class="field">
+          <span>过夜提示</span>
+          <input id="fOvernightNote" type="text" maxlength="240" placeholder="例如：建议住1晚，先确认冬季客栈营业和供暖">
+        </label>
         <label class="field">
           <span>看点 / 备注</span>
           <textarea id="fDesc" rows="3" maxlength="800" placeholder="为什么值得去、适合什么光线、有什么坑？"></textarea>
@@ -300,7 +305,7 @@
               <select id="tripEnd"></select>
             </label>
           </div>
-          <p class="field-note" id="itineraryHint">设置起点和终点后点「生成推荐路线」。系统会按区域和道路方向排顺序，附近景点会合并成一个路线节点。在线时按公开路网绘制沿公路路线，断网时保留直线示意。</p>
+          <p class="field-note" id="itineraryHint">设置起点和终点后点「生成推荐路线」。系统会按区域和道路方向排顺序，附近景点会合并成一个路线节点。景点带“建议周边住宿”标记时，可优先把夜宿安排在景点附近，减少当天往返。在线时按公开路网绘制沿公路路线，断网时保留直线示意。</p>
           <div id="itineraryList" class="itinerary-list"></div>
           <div id="itineraryRouteLine" class="itinerary-route-line"></div>
           <div id="itinerarySummary" class="itinerary-summary" hidden></div>

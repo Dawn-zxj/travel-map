@@ -198,6 +198,17 @@
     return (Array.isArray(ids) ? ids : []).map(placeById).filter(Boolean);
   }
 
+  function overnightRecommendations(orderedIds, placeById) {
+    return orderedIds
+      .map(placeById)
+      .filter((place) => place?.overnightRecommended === true)
+      .map((place) => ({
+        placeId: place.id,
+        place,
+        note: place.overnightNote || '建议结合游玩安排，在景点周边住宿一晚。'
+      }));
+  }
+
   function buildPlan({ selectedIds, startId, endId, places, config = {}, respectOrder = false }) {
     const planner = normalizePlannerConfig(config);
     const placesById = new Map(places.map((place) => [place.id, place]));
@@ -250,7 +261,8 @@
       }
     }
     addRouteWaypoint(path, end);
-    return { orderedIds, path, groups };
+    const overnights = overnightRecommendations(orderedIds, placeById);
+    return { orderedIds, path, groups, overnights };
   }
 
   const plannerApi = { buildPlan };

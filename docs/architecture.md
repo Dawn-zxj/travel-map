@@ -22,11 +22,11 @@ node scripts/build.mjs dist/other-trip.html path/to/trip.json
 
 数据包还可以在 `trip.json` 中声明 `offlineBase`。构建器会从 `assets` 读取图片并嵌入 HTML，页面以 Leaflet 图片覆盖层显示它。`offlineBase.bounds` 使用 WGS84 的 `[[南界纬度, 西界经度], [北界纬度, 东界经度]]`。离线图片采用有再发布许可且已配准的真实地图栅格。
 
-新增地点时只需在 places.json 增加记录，并按需在 images.json 增加图片。新增交通节点时把 category 设为 hub，它会自动进入起点和终点候选列表。需要改变路线顺序或合并方式时，在 trip.json 调整 planner，不需要修改 route-planner.js。scripts/validate-data.mjs 可以在构建前检查引用和文件路径。
+新增地点时只需在 places.json 增加记录，并按需在 images.json 增加图片。新增交通节点时把 category 设为 hub，它会自动进入起点和终点候选列表。适合过夜的景点用 `overnightRecommended` 和 `overnightNote` 标记，不需要额外创建住宿点。只用于路线中转且不想显示的地点可设置 `mapVisible: false`。需要改变路线顺序或合并方式时，在 trip.json 调整 planner，不需要修改 route-planner.js。scripts/validate-data.mjs 可以在构建前检查引用和文件路径。
 
 ## 路线规划
 
-src/route-planner.js 不包含特定地区名称。它接收地点、选中的地点 ID、起点、终点和旅行配置，返回路线节点、景点顺序和聚合分组。页面通过 TravelMapRoutePlanner 使用它，并保留 TibetRoutePlanner 作为旧数据包的兼容别名。
+src/route-planner.js 不包含特定地区名称。它接收地点、选中的地点 ID、起点、终点和旅行配置，返回路线节点、景点顺序、聚合分组以及选中景点中的住宿建议。页面通过 TravelMapRoutePlanner 使用它，并保留 TibetRoutePlanner 作为旧数据包的兼容别名。
 
 通用配置支持以下内容。
 

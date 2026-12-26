@@ -25,7 +25,8 @@
     "route": "米林机场北约50km；林芝站北约19km、约30分钟。",
     "description": "林芝行程的补给和住宿大本营。去巴松措、鲁朗、派镇、索松都从这里出发，餐饮和供暖酒店选择最多。",
     "winter": "选带暖气或空调的酒店；去高海拔点当天看天气和路况再决定。",
-    "source": ""
+    "source": "",
+    "mapVisible": false
   },
   {
     "id": "nyingchi-station",
@@ -95,7 +96,9 @@
     "route": "派镇游客中心向内约8km、20–30分钟；八一镇约90–100km、2–2.5小时；机场约95km、2.5小时。",
     "description": "正对南迦巴瓦的经典观景村，田间、公路、客栈露台都是机位；住一晚更容易等到傍晚和清晨的光。",
     "winter": "冬季营业客栈少，提前订并确认供暖；留两个傍晚等云开，南迦巴瓦不是随到随见。",
-    "source": "https://wlt.xizang.gov.cn/xccx/lytg/202611/t20261119_567465.html"
+    "source": "https://wlt.xizang.gov.cn/xccx/lytg/202611/t20261119_567465.html",
+    "overnightRecommended": true,
+    "overnightNote": "建议在索松村客栈住1晚，等待傍晚和清晨光线；冬季先确认营业和供暖。"
   },
   {
     "id": "dalin-village",
@@ -151,7 +154,9 @@
     "route": "八一镇约90–100km、2–2.5小时；游客中心在派镇。",
     "description": "5A，峡谷、江湾、雪山观景；索松、达林、直白都在这一线，适合把大半天到一天留给南迦巴瓦。",
     "winter": "冬游免大门票，观光车另计；景区内交通、住宿登记规则以当天为准。",
-    "source": "http://www.xzgbjd.gov.cn/cgly_2666/202610/t20261019_5712529.html"
+    "source": "http://www.xzgbjd.gov.cn/cgly_2666/202610/t20261019_5712529.html",
+    "overnightRecommended": true,
+    "overnightNote": "安排大峡谷与索松一线时，建议在派镇或索松附近住1晚，减少八一镇往返。"
   },
   {
     "id": "namcha-barwa",
@@ -193,7 +198,9 @@
     "route": "八一镇约70–75km、1.5–2小时。",
     "description": "云杉林海、草甸、雪山，有“小瑞士”之称；小镇可吃石锅鸡、住宿。",
     "winter": "冬季雪景好，但翻色季拉山可能结冰；自驾谨慎，最好包车。",
-    "source": ""
+    "source": "",
+    "overnightRecommended": true,
+    "overnightNote": "北线游览超过半天时，建议在鲁朗小镇住1晚；先确认色季拉山口冬季路况。"
   },
   {
     "id": "kadinggou",
@@ -263,7 +270,9 @@
     "route": "八一镇约120–140km、2–2.5小时；机场约120–150km、2.5–3小时。",
     "description": "5A，湖心岛、措宗寺、森林雪峰；湖水呈松石绿，可住结巴村。",
     "winter": "冬游免大门票，观光车、游船另付；冬季班次和结冰情况先查。新措/拜峰台冬季不建议。",
-    "source": "http://www.xzgbjd.gov.cn/cgly_2666/202610/t20261019_5712529.html"
+    "source": "http://www.xzgbjd.gov.cn/cgly_2666/202610/t20261019_5712529.html",
+    "overnightRecommended": true,
+    "overnightNote": "安排完整一天时，建议在景区或结巴村附近住1晚；先确认冬季住宿营业。"
   },
   {
     "id": "cuomujiri",
@@ -333,7 +342,9 @@
     "route": "波密县城约120km、2.5小时；八一镇约350km、6–7小时。",
     "description": "4A，冰川、森林、村庄同框，波密线核心；从八一当天往返太赶，至少住波密一晚。",
     "winter": "冬游免大门票，观光车/步行安排先查；冰雪路面，不建议普通行程自驾赶路。",
-    "source": "http://www.xzgbjd.gov.cn/cgly_2666/202610/t20261019_5712529.html"
+    "source": "http://www.xzgbjd.gov.cn/cgly_2666/202610/t20261019_5712529.html",
+    "overnightRecommended": true,
+    "overnightNote": "米堆冰川不适合从八一镇当天往返，建议在波密县城附近住1晚。"
   },
   {
     "id": "guoguotang",
@@ -655,7 +666,8 @@
     "route": "拉萨约90km、车程1.5–2小时；在拉萨去当雄的路上。",
     "description": "地热温泉镇，去纳木措途中休整，可选温泉酒店。",
     "winter": "可选泡温泉、注意保暖；若赶路可直接到当雄。",
-    "source": ""
+    "source": "",
+    "mapVisible": false
   },
   {
     "id": "damxung-town",
@@ -669,7 +681,8 @@
     "route": "拉萨约160–177km、车程2.5小时；羊八井约75km、1小时；到扎西岛约68km、1.5小时。",
     "description": "纳木措前最重要的补给、住宿点；县城海拔约4200米，比湖边4718米低。",
     "winter": "选供暖酒店，提前确认热水和暖气；会有高原反应风险，不舒服不要硬上湖。",
-    "source": ""
+    "source": "",
+    "mapVisible": false
   },
   {
     "id": "nagenla-pass",

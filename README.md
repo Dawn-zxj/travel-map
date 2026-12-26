@@ -103,7 +103,7 @@ my-trip/
 
 其中 `map` 是地区适配的入口。starter 默认使用全球可用的 OpenStreetMap 道路图和 Esri World Imagery 卫星图，坐标按 WGS84 处理。西藏示例显式使用高德底图和 GCJ-02 显示坐标。其他地区可以继续使用 starter 的配置，也可以在 `map.baseLayers` 中换成符合当地许可的瓦片服务。地点文件和导出文件仍统一保存 WGS84 坐标。
 
-`places.json` 保存地点。每个地点至少需要 `id`、`name`、`area`、`lat` 和 `lng`。把交通节点的 `category` 设为 `hub` 后，它会出现在起点和终点候选列表中。
+`places.json` 保存地点。每个地点至少需要 `id`、`name`、`area`、`lat` 和 `lng`。把交通节点的 `category` 设为 `hub` 后，它会出现在起点和终点候选列表中。适合过夜的景点可设置 `overnightRecommended: true` 和 `overnightNote`，页面会在景点上标注建议住宿，项目不需要单独维护住宿点目录。
 
 `images.json` 以地点 id 为键保存图片路径、图注、作者、许可和原始页面。图片文件相对于数据包的 `assets` 目录填写。没有图片的地点可以省略该文件中的条目。
 
@@ -138,6 +138,7 @@ pnpm release:zip
 - 添加、编辑和拖动地点
 - 设置起点和终点并生成行程路线
 - 将相近地点合并为路线计算节点，同时保留每个景点
+- 在适合过夜的景点上显示住宿建议，减少景点与固定住宿点之间的往返
 - 在线时绘制沿公路路线，服务不可用时保留直线示意
 - 导入和导出 JSON、GeoJSON、KML、GPX 和 CSV
 - 桌面端和手机端布局
