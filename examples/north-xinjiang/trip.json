@@ -47,7 +47,7 @@
   "offlineBase": {
     "src": "offline-map.webp",
     "bounds": [[41.2, 78.8], [50.0, 92.4]],
-    "attribution": "离线手绘底图 · Natural Earth 公有领域地形 · 行程示意非导航",
+    "attribution": "离线离线底图 · Natural Earth 公有领域地形 · 行程示意非导航",
     "opacity": 1
   },
   "planner": {

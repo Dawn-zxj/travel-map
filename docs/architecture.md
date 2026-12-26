@@ -20,7 +20,7 @@ node scripts/build.mjs dist/other-trip.html path/to/trip.json
 - images.json 以地点 ID 为键保存图片路径、图注、署名、许可和来源。
 - assets/ 保存构建时内嵌的图片文件。
 
-数据包还可以在 `trip.json` 中声明 `offlineBase`。构建器会从 `assets` 读取图片并嵌入 HTML，页面以 Leaflet 图片覆盖层显示它。`offlineBase.bounds` 使用 WGS84 的 `[[南纬, 西经], [北纬, 东经]]`，适合区域级手绘底图或经过许可的离线栅格图。
+数据包还可以在 `trip.json` 中声明 `offlineBase`。构建器会从 `assets` 读取图片并嵌入 HTML，页面以 Leaflet 图片覆盖层显示它。`offlineBase.bounds` 使用 WGS84 的 `[[南界纬度, 西界经度], [北界纬度, 东界经度]]`。离线图片采用有再发布许可且已配准的真实地图栅格。
 
 新增地点时只需在 places.json 增加记录，并按需在 images.json 增加图片。新增交通节点时把 category 设为 hub，它会自动进入起点和终点候选列表。需要改变路线顺序或合并方式时，在 trip.json 调整 planner，不需要修改 route-planner.js。scripts/validate-data.mjs 可以在构建前检查引用和文件路径。
 
