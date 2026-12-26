@@ -123,6 +123,14 @@ export function validateTripPackage(pkg) {
   ensurePlaceId(config.defaultStart, 'trip.json.defaultStart', placeIds);
   ensurePlaceId(config.defaultEnd, 'trip.json.defaultEnd', placeIds);
   ensurePlaceIdList(config.endpointOrder, 'trip.json.endpointOrder', placeIds);
+  if (config.offlineBase !== undefined) {
+    ensure(config.offlineBase && typeof config.offlineBase === 'object' && !Array.isArray(config.offlineBase), 'trip.json.offlineBase 必须是对象');
+    ensureAssetPath(config.offlineBase.src, assetsDir, 'trip.json.offlineBase');
+    const bounds = config.offlineBase.bounds;
+    ensure(Array.isArray(bounds) && bounds.length === 2
+      && bounds.every((point) => Array.isArray(point) && point.length === 2 && point.every((value) => Number.isFinite(Number(value)))),
+    'trip.json.offlineBase.bounds 必须是 [[南纬, 西经], [北纬, 东经]]');
+  }
 
   for (const [placeId, entries] of Object.entries(imageManifest)) {
     ensure(placeIds.has(placeId), `images.json 包含不存在的地点 id：${placeId}`);

@@ -28,6 +28,20 @@ const leafletJs = stripMap(read(path.join(root, 'node_modules/leaflet/dist/leafl
 const pluginJs = stripMap(read(path.join(root, 'node_modules/leaflet.markercluster/dist/leaflet.markercluster.js')));
 const routePlannerJs = read(path.join(sourceDir, 'route-planner.js'));
 const appJs = read(path.join(sourceDir, 'app.js'));
+const embeddedConfig = { ...tripConfig };
+if (tripConfig.offlineBase && tripConfig.offlineBase.src) {
+  const artPath = path.resolve(assetsDir, tripConfig.offlineBase.src);
+  const relative = path.relative(assetsDir, artPath);
+  if (!relative || relative.startsWith('..') || path.isAbsolute(relative)) {
+    throw new Error(`trip.json offlineBase.src 不能跳出 assets 目录：${tripConfig.offlineBase.src}`);
+  }
+  if (!fs.existsSync(artPath)) throw new Error(`找不到离线底图：${artPath}`);
+  embeddedConfig.offlineBase = {
+    ...tripConfig.offlineBase,
+    dataUrl: `data:image/webp;base64,${fs.readFileSync(artPath).toString('base64')}`
+  };
+  delete embeddedConfig.offlineBase.src;
+}
 const embeddedImages = {};
 for (const [id, entries] of Object.entries(imageManifest)) {
   embeddedImages[id] = entries.map((entry) => {
@@ -46,7 +60,7 @@ function put(token, value) {
 put('/*__LEAFLET_CSS__*/', leafletCss);
 put('/*__PLUGIN_CSS__*/', pluginCss);
 put('/*__APP_CSS__*/', appCss);
-put('/*__APP_CONFIG__*/null', JSON.stringify(tripConfig));
+put('/*__APP_CONFIG__*/null', JSON.stringify(embeddedConfig));
 put('/*__TRIP_DATA__*/null', JSON.stringify(places));
 put('/*__ROUTE_DATA__*/null', JSON.stringify(routes));
 put('/*__IMAGE_DATA__*/null', JSON.stringify(embeddedImages));

@@ -23,12 +23,12 @@
   const MAP_COORDINATE_SYSTEM = String(MAP_CONFIG.coordinateSystem || (MAP_PROVIDER === 'amap' ? 'gcj02' : 'wgs84')).toLowerCase();
 
   const CATEGORY = {
-    must: { label: '大众必看', glyph: '★', color: '#d65a3a' },
-    photo: { label: '小众机位', glyph: '◎', color: '#0f8b8d' },
-    seasonal: { label: '季节限定', glyph: '❄', color: '#7a5af8' },
-    remote: { label: '远线备选', glyph: '▲', color: '#68788a' },
-    hub: { label: '交通住宿', glyph: '◆', color: '#8c6a3b' },
-    custom: { label: '我的地点', glyph: '＋', color: '#d63384' }
+    must: { label: '经典必看', glyph: '★', color: '#d55a3f' },
+    photo: { label: '小众机位', glyph: '◎', color: '#118c96' },
+    seasonal: { label: '季节限定', glyph: '✦', color: '#b5852d' },
+    remote: { label: '远线备选', glyph: '▲', color: '#71808f' },
+    hub: { label: '交通住宿', glyph: '◆', color: '#8b6946' },
+    custom: { label: '我的地点', glyph: '＋', color: '#b34a70' }
   };
   const configuredAreas = Array.isArray(APP_CONFIG.areaOrder) ? APP_CONFIG.areaOrder.filter(Boolean) : [];
   const dataAreas = INITIAL_PLACES.map((place) => place.area).filter(Boolean);
@@ -39,6 +39,11 @@
   const PRIORITIES = ['首选', '可加', '慎选', '参考'];
   const PRIORITY_RANK = { 首选: 0, 可加: 1, 慎选: 2, 参考: 3 };
   const ROUTE_STYLES = {
+    artery: { color: '#68879a', weight: 4, opacity: 0.72, dashArray: null },
+    altay: { color: '#d08a2c', weight: 4.5, opacity: 0.94, dashArray: null },
+    ili: { color: '#168d8b', weight: 4.5, opacity: 0.94, dashArray: null },
+    duku: { color: '#d8523e', weight: 4.5, opacity: 0.95, dashArray: null },
+    remote: { color: '#8c84a0', weight: 3.3, opacity: 0.78, dashArray: '2 9', lineCap: 'round' },
     drive: { color: '#0b7285', weight: 4, opacity: 0.82, dashArray: null },
     train: { color: '#6d45c7', weight: 4, opacity: 0.95, dashArray: '2 10', lineCap: 'round' },
     namtso: { color: '#d97706', weight: 4, opacity: 0.9, dashArray: null },
@@ -55,7 +60,7 @@
     editMode: false,
     addMode: false,
     showRoutes: true,
-    base: 'road'
+    base: 'art'
   };
   let state = {
     places: [],
@@ -75,6 +80,7 @@
   let customRoadSegments = new Map();
   let plannedRoutePath = null;
   let plannedRouteGroups = [];
+  let onlineTileErrorNotified = false;
   const markerMap = new Map();
   let toastTimer;
   const dom = {};
@@ -301,16 +307,20 @@
       ? MAP_CONFIG.center.map(Number) : [];
     const center = configuredCenter.length >= 2 && configuredCenter.every(Number.isFinite)
       ? toMapCoordinates(configuredCenter[0], configuredCenter[1]) : [20, 0];
+    const hasOfflineBase = Boolean(APP_CONFIG.offlineBase && APP_CONFIG.offlineBase.dataUrl);
+    ui.base = hasOfflineBase ? 'art' : 'road';
     map = L.map('map', {
       center,
       zoom: Number(MAP_CONFIG.zoom) || 3,
       minZoom: Number(MAP_CONFIG.minZoom) || 2,
       maxZoom: Number(MAP_CONFIG.maxZoom) || 18,
+      zoomSnap: 0.25,
+      zoomDelta: 0.5,
       zoomControl: true,
       attributionControl: true,
       worldCopyJump: MAP_PROVIDER !== 'amap'
     });
-    activeBaseLayer = createBaseLayer('road').addTo(map);
+    activeBaseLayer = createBaseLayer(ui.base).addTo(map);
     L.control.scale({ position: 'bottomleft', imperial: false, maxWidth: 130 }).addTo(map);
     map.on('click', (event) => {
       if (!ui.addMode) return;
@@ -370,23 +380,58 @@
   }
 
   function createBaseLayer(kind) {
+    if (kind === 'art') {
+      const art = APP_CONFIG.offlineBase && typeof APP_CONFIG.offlineBase === 'object' ? APP_CONFIG.offlineBase : {};
+      if (art.dataUrl && Array.isArray(art.bounds) && art.bounds.length === 2) {
+        const sw = toMapCoordinates(Number(art.bounds[0][0]), Number(art.bounds[0][1]));
+        const ne = toMapCoordinates(Number(art.bounds[1][0]), Number(art.bounds[1][1]));
+        const overlay = L.imageOverlay(art.dataUrl, [sw, ne], {
+          opacity: Number.isFinite(Number(art.opacity)) ? Number(art.opacity) : 1,
+          interactive: false,
+          attribution: art.attribution || '内置地形底图 · Natural Earth（公有领域）',
+          className: 'art-base-overlay'
+        });
+        overlay.on('error', () => {
+          if (ui.base === 'art') {
+            setBase('road');
+            toast('内置手绘底图加载失败，已切换到在线路网', 'error');
+          }
+        });
+        return overlay;
+      }
+      kind = 'road';
+    }
+    function noteOnlineError() {
+      if (onlineTileErrorNotified) return;
+      onlineTileErrorNotified = true;
+      toast('在线底图暂时无法加载，切回“手绘”即可离线查看', 'error');
+      setTimeout(() => { onlineTileErrorNotified = false; }, 16000);
+    }
+    function online(layer) {
+      layer.on('tileerror', noteOnlineError);
+      return layer;
+    }
     const defaults = defaultBaseLayers();
     const configKind = kind === 'sat' ? 'satellite' : kind;
     const configured = MAP_CONFIG.baseLayers && typeof MAP_CONFIG.baseLayers === 'object'
       ? MAP_CONFIG.baseLayers[configKind] : null;
     const definition = configured || defaults[configKind] || defaults.road;
     if (Array.isArray(definition.layers)) {
-      const layers = definition.layers.map(createTileLayer).filter(Boolean);
+      const layers = definition.layers.map(createTileLayer).filter(Boolean).map(online);
       if (layers.length) return L.layerGroup(layers);
     }
-    return createTileLayer(definition) || createTileLayer(defaults.road);
+    const layer = createTileLayer(definition) || createTileLayer(defaults.road);
+    return online(layer);
   }
 
   function setBase(kind) {
+    if (kind === 'art' && !(APP_CONFIG.offlineBase && APP_CONFIG.offlineBase.dataUrl)) kind = 'road';
     if (kind === ui.base) return;
     ui.base = kind;
+    dom.btnArt.classList.toggle('active', kind === 'art');
     dom.btnRoad.classList.toggle('active', kind === 'road');
     dom.btnSat.classList.toggle('active', kind === 'sat');
+    dom.btnArt.setAttribute('aria-pressed', String(kind === 'art'));
     dom.btnRoad.setAttribute('aria-pressed', String(kind === 'road'));
     dom.btnSat.setAttribute('aria-pressed', String(kind === 'sat'));
     if (activeBaseLayer) map.removeLayer(activeBaseLayer);
@@ -657,7 +702,7 @@
         <div class="popup-time"><span>◷</span>${esc(stayDisplay)}</div>
         ${p.route ? `<p class="popup-route"><span>位置</span>${esc(p.route)}</p>` : ''}
         ${p.description ? `<p class="popup-desc">${esc(p.description)}</p>` : ''}
-        ${p.winter ? `<div class="popup-winter"><strong>冬季提示</strong><span>${esc(p.winter)}</span></div>` : ''}
+        ${p.winter ? `<div class="popup-winter"><strong>出行贴士</strong><span>${esc(p.winter)}</span></div>` : ''}
         <div class="popup-meta"><span>WGS84 ${p.lat.toFixed(4)}, ${p.lng.toFixed(4)}</span>${images[0]?.credit ? `<span>图片：${esc(images[0].credit)}</span>` : ''}</div>
         ${source ? `<p class="popup-source"><a href="${esc(source)}" target="_blank" rel="noopener">参考链接 ↗</a></p>` : ''}
         <div class="popup-actions">
@@ -914,6 +959,7 @@
     if (dom.itineraryDialog.open) renderItineraryDialog();
     if (customRouteStatus === 'ready') toast('已按公路路网绘制自选路线');
     else if (customRouteStatus === 'partial') toast('部分路段已匹配公路路网，其余保留示意线');
+    else toast('在线路网暂不可用，已用直线示意路线');
   }
 
   function renderCustomRoute() {
@@ -939,7 +985,7 @@
       lineJoin: 'round'
     }).addTo(customRouteLayer);
     const line = L.polyline(displayCoords, {
-      color: '#e11d48',
+      color: '#d64b3d',
       weight: 4,
       opacity: 0.96,
       dashArray: customRouteStatus === 'ready' ? null : '10 7',
@@ -1259,10 +1305,30 @@
     const marker = markerMap.get(id);
     if (!marker) return;
     const latlng = marker.getLatLng();
-    const targetZoom = Math.max(map.getZoom(), 14);
+    const usingArtBase = ui.base === 'art';
+    const targetZoom = Math.max(map.getZoom(), usingArtBase ? 8.75 : 14);
     if (isMobile()) {
       map.setView(latlng, targetZoom, { animate: true, duration: 0.45 });
       showSheet(id);
+      return;
+    }
+    // The built-in terrain painting is intentionally regional-scale. Keep it
+    // visible while opening the place details so the downloaded map remains
+    // useful without relying on the online road tiles.
+    if (usingArtBase) {
+      map.closePopup();
+      map.setView(latlng, targetZoom, { animate: true, duration: 0.45 });
+      window.setTimeout(() => {
+        const latest = placeById(id);
+        if (!latest || latest.hidden || ui.base !== 'art') return;
+        L.popup({
+          className: 'trip-popup',
+          maxWidth: 345,
+          minWidth: 265,
+          autoPanPadding: [28, 38],
+          closeButton: true
+        }).setLatLng(latlng).setContent(popupHtml(latest)).openOn(map);
+      }, 540);
       return;
     }
     let opened = false;
@@ -1568,7 +1634,7 @@
       if (!items.length) return '';
       const placemarks = items.map((p) => {
         const meta = CATEGORY[p.category] || CATEGORY.custom;
-        const descHtml = `<h3>${esc(p.name)}</h3><p><b>${meta.label} · ${esc(p.area)} · ${esc(p.priority)}</b></p>${p.route ? `<p><b>位置：</b>${esc(p.route)}</p>` : ''}${p.description ? `<p>${esc(p.description)}</p>` : ''}${p.winter ? `<p><b>冬季提示：</b>${esc(p.winter)}</p>` : ''}${p.stay ? `<p><b>建议停留：</b>${esc(p.stay)}</p>` : ''}${p.source ? `<p><a href="${esc(p.source)}">参考链接</a></p>` : ''}`;
+        const descHtml = `<h3>${esc(p.name)}</h3><p><b>${meta.label} · ${esc(p.area)} · ${esc(p.priority)}</b></p>${p.route ? `<p><b>位置：</b>${esc(p.route)}</p>` : ''}${p.description ? `<p>${esc(p.description)}</p>` : ''}${p.winter ? `<p><b>出行贴士：</b>${esc(p.winter)}</p>` : ''}${p.stay ? `<p><b>建议停留：</b>${esc(p.stay)}</p>` : ''}${p.source ? `<p><a href="${esc(p.source)}">参考链接</a></p>` : ''}`;
         const fields = {
           id: p.id, area: p.area, category: p.category, priority: p.priority,
           stay: p.stay, route: p.route, description: p.description, winter: p.winter, source: p.source, hidden: p.hidden ? 'true' : 'false'
@@ -1614,7 +1680,7 @@
 
   function buildGpx() {
     const wpts = state.places.map((p) => {
-      const desc = [p.route, p.description, p.winter ? `冬季提示：${p.winter}` : ''].filter(Boolean).join(' ');
+      const desc = [p.route, p.description, p.winter ? `出行贴士：${p.winter}` : ''].filter(Boolean).join(' ');
       return `  <wpt lat="${p.lat.toFixed(6)}" lon="${p.lng.toFixed(6)}">
     <name>${xmlEsc(p.name)}</name>
     <desc>${xmlEsc(desc)}</desc>
@@ -1718,7 +1784,7 @@ ${wpts}
         stay: String(pick('stay', '建议停留') || ''),
         route: String(pick('route', '位置', '路程') || ''),
         description: String(pick('description', 'desc', '看点', '备注') || ''),
-        winter: String(pick('winter', '冬季提示') || ''),
+        winter: String(pick('winter', '出行贴士', '冬季提示') || ''),
         source: String(pick('source', 'url', 'link') || ''),
         hidden: pick('hidden') === true || pick('hidden') === 'true'
       });
@@ -1859,7 +1925,9 @@ ${wpts}
       const startName = placeById(DEFAULT_START)?.name;
       const endName = placeById(DEFAULT_END)?.name;
       dom.itineraryHint.textContent = startName && endName
-        ? `默认起点为“${startName}”，终点为“${endName}”，可以自行修改。生成路线时，附近地点会合并为路线节点，跨区域可以重复经过中转点。在线时按公开路网绘制沿公路路线，断网时保留直线示意。`
+        ? (startName === endName
+          ? `默认从“${startName}”出发并返回，起点和终点都可以自行修改。生成路线时，附近地点会合并为路线节点，跨区域会经过必要的换乘或补给点；在线时沿公开路网绘制，断网时保留直线示意。`
+          : `默认起点为“${startName}”，终点为“${endName}”，可以自行修改。生成路线时，附近地点会合并为路线节点，跨区域会经过必要的换乘或补给点；在线时沿公开路网绘制，断网时保留直线示意。`)
         : '设置起点和终点后点“生成推荐路线”。生成路线时，附近地点会合并为路线节点。在线时按公开路网绘制沿公路路线，断网时保留直线示意。';
     }
     if (dom.routeLegendRows) {
@@ -1962,6 +2030,7 @@ ${wpts}
     dom.btnCancelAdd.addEventListener('click', exitAddMode);
     dom.btnEditMode.addEventListener('click', () => setEditMode(!ui.editMode));
     dom.btnHome.addEventListener('click', fitVisible);
+    dom.btnArt.addEventListener('click', () => setBase('art'));
     dom.btnRoad.addEventListener('click', () => setBase('road'));
     dom.btnSat.addEventListener('click', () => setBase('sat'));
     dom.btnRoutes.addEventListener('click', toggleRoutes);
@@ -2077,7 +2146,7 @@ ${wpts}
   function init() {
     const ids = [
       'map', 'searchInput', 'clearSearch', 'btnAdd', 'btnEditMode', 'editHint', 'areaTabs', 'categoryChips',
-      'clearFilters', 'topOnly', 'selectedOnly', 'showHidden', 'hiddenCount', 'resultCount', 'placeList', 'saveStatus', 'btnReset', 'btnRoad', 'btnSat',
+      'clearFilters', 'topOnly', 'selectedOnly', 'showHidden', 'hiddenCount', 'resultCount', 'placeList', 'saveStatus', 'btnReset', 'btnArt', 'btnRoad', 'btnSat',
       'btnRoutes', 'btnHome', 'addBanner', 'btnCancelAdd', 'routeLegend', 'toast', 'btnImport', 'btnExport',
       'btnHelp', 'headerCount', 'documentTitle', 'metaDescription', 'tripEyebrow', 'tripTitle', 'tripSubtitle', 'mapSection', 'itineraryHint', 'routeLegendRows', 'helpContent', 'helpTitle', 'headerCount', 'editDialog', 'editForm', 'editTitle', 'editClose', 'editEyebrow', 'editId',
       'fName', 'fArea', 'fCategory', 'fPriority', 'fLat', 'fLng', 'fStay', 'fRoute', 'fDesc', 'fWinter', 'fSource',
@@ -2106,9 +2175,12 @@ ${wpts}
     bindEvents();
     dom.btnRoutes.classList.toggle('active', ui.showRoutes);
     dom.btnRoutes.setAttribute('aria-pressed', String(ui.showRoutes));
-    dom.btnRoad.classList.add('active');
-    dom.btnRoad.setAttribute('aria-pressed', 'true');
-    dom.btnSat.setAttribute('aria-pressed', 'false');
+    dom.btnArt.classList.toggle('active', ui.base === 'art');
+    dom.btnRoad.classList.toggle('active', ui.base === 'road');
+    dom.btnSat.classList.toggle('active', ui.base === 'sat');
+    dom.btnArt.setAttribute('aria-pressed', String(ui.base === 'art'));
+    dom.btnRoad.setAttribute('aria-pressed', String(ui.base === 'road'));
+    dom.btnSat.setAttribute('aria-pressed', String(ui.base === 'sat'));
     renderRoutes();
     renderAll({ fit: false });
     if (state.routeGenerated && state.itinerary.length) {

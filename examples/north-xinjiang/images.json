@@ -1,0 +1,540 @@
+{
+  "urumqi-airport": [
+    {
+      "src": "images/urumqi-airport__0.webp",
+      "caption": "乌鲁木齐天山国际机场航站楼出发大厅",
+      "credit": "HaziiDozen · CC BY-SA 4.0",
+      "author": "HaziiDozen",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:%E4%B9%8C%E9%B2%81%E6%9C%A8%E9%BD%90%E5%A4%A9%E5%B1%B1%E5%9B%BD%E9%99%85%E6%9C%BA%E5%9C%BA%E8%88%AA%E7%AB%99%E6%A5%BC%E5%86%85%E9%83%A8_Urumqi_Tianshan_International_Airport_terminal_(interior).jpg",
+      "originalTitle": "File:乌鲁木齐天山国际机场航站楼内部 Urumqi Tianshan International Airport terminal (interior).jpg"
+    }
+  ],
+  "urumqi-station": [
+    {
+      "src": "images/urumqi-station__0.webp",
+      "caption": "乌鲁木齐站站房",
+      "credit": "Yangxu76758564 · CC BY-SA 4.0",
+      "author": "Yangxu76758564",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Urumqi_Railway_Station.jpg",
+      "originalTitle": "File:Urumqi Railway Station.jpg"
+    }
+  ],
+  "grand-bazaar": [
+    {
+      "src": "images/grand-bazaar__0.webp",
+      "caption": "新疆国际大巴扎夜景",
+      "credit": "29cm from Hong Kong · CC BY-SA 2.0",
+      "author": "29cm from Hong Kong",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Urumqi_s_bazzar.jpg",
+      "originalTitle": "File:Urumqi s bazzar.jpg"
+    }
+  ],
+  "xinjiang-museum": [
+    {
+      "src": "images/xinjiang-museum__0.webp",
+      "caption": "新疆维吾尔自治区博物馆外景",
+      "credit": "HaziiDozen · CC BY-SA 4.0",
+      "author": "HaziiDozen",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:%E6%96%B0%E7%96%86%E5%8D%9A%E7%89%A9%E9%A6%86_%E5%85%A8%E6%99%AF%EF%BC%882021%EF%BC%89.jpg",
+      "originalTitle": "File:新疆博物馆 全景（2021）.jpg"
+    }
+  ],
+  "tianchi": [
+    {
+      "src": "images/tianchi__0.webp",
+      "caption": "天山天池与环湖云杉",
+      "credit": "Bernard Gagnon · CC BY-SA 3.0",
+      "author": "Bernard Gagnon",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Tianchi_Lake.jpg",
+      "originalTitle": "File:Tianchi Lake.jpg"
+    }
+  ],
+  "anjihai-canyon": [
+    {
+      "src": "images/anjihai-canyon__0.webp",
+      "caption": "安集海大峡谷：河流切割出的红层沟壑",
+      "credit": "逆襲のあまのじゃく · CC BY-SA 4.0",
+      "author": "逆襲のあまのじゃく",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:%E5%AE%89%E9%9B%86%E6%B5%B7%E5%A4%A7%E5%B3%A1%E8%B0%B720260729.jpg",
+      "originalTitle": "File:安集海大峡谷20260729.jpg"
+    }
+  ],
+  "dushanzi-canyon": [
+    {
+      "src": "images/dushanzi-canyon__0.webp",
+      "caption": "独山子大峡谷 · 原创手绘示意",
+      "credit": "原创手绘示意 · 北疆环线地图",
+      "author": "北疆环线地图",
+      "license": "原创插图，随本页使用",
+      "source": ""
+    }
+  ],
+  "karamay-city": [
+    {
+      "src": "images/karamay-city__0.webp",
+      "caption": "克拉玛依河畔的市区",
+      "credit": "Rart · CC BY-SA 4.0",
+      "author": "Rart",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Karamay_river.jpg",
+      "originalTitle": "File:Karamay river.jpg"
+    }
+  ],
+  "ghost-city": [
+    {
+      "src": "images/ghost-city__0.webp",
+      "caption": "乌尔禾世界魔鬼城的雅丹地貌",
+      "credit": "M3th04 · CC0",
+      "author": "M3th04",
+      "license": "CC0",
+      "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "source": "https://commons.wikimedia.org/wiki/File:%E6%96%B0%E7%96%86%E4%B9%8C%E5%B0%94%E7%A6%BE%E9%AD%94%E9%AC%BC%E5%9F%8E%E6%99%AF%E8%A7%82.jpg",
+      "originalTitle": "File:新疆乌尔禾魔鬼城景观.jpg"
+    }
+  ],
+  "burjin-town": [
+    {
+      "src": "images/burjin-town__0.webp",
+      "caption": "布尔津县城街景",
+      "credit": "余华峰 · CC BY-SA 3.0",
+      "author": "余华峰",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Burqin_County_street.jpg",
+      "originalTitle": "File:Burqin County street.jpg"
+    }
+  ],
+  "wucai-beach": [
+    {
+      "src": "images/wucai-beach__0.webp",
+      "caption": "五彩滩与额尔齐斯河岸",
+      "credit": "Nyx Ning · CC BY-SA 3.0",
+      "author": "Nyx Ning",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:%E6%96%B0%E7%96%86-%E4%BA%94%E5%BD%A9%E6%BB%A9_-_panoramio.jpg",
+      "originalTitle": "File:新疆-五彩滩 - panoramio.jpg"
+    }
+  ],
+  "kanas-lake": [
+    {
+      "src": "images/kanas-lake__0.webp",
+      "caption": "喀纳斯湖与泰加林",
+      "credit": "Fanghong · CC BY-SA 3.0",
+      "author": "Fanghong",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:LakeKanas.jpg",
+      "originalTitle": "File:LakeKanas.jpg"
+    },
+    {
+      "src": "images/kanas-lake__1.webp",
+      "caption": "雪后的喀纳斯湖",
+      "credit": "Pazakui · CC BY 4.0",
+      "author": "Pazakui",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Kanas_Lake_Winter.jpg",
+      "originalTitle": "File:Kanas Lake Winter.jpg"
+    }
+  ],
+  "guanyu-platform": [
+    {
+      "src": "images/guanyu-platform__0.webp",
+      "caption": "观鱼台方向俯瞰喀纳斯河谷",
+      "credit": "neverdance · CC BY-SA 3.0",
+      "author": "neverdance",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:%E5%96%80%E7%BA%B3%E6%96%AF_%E8%A7%82%E9%B1%BC%E4%BA%AD%E8%BF%9C%E7%9C%BA_-_panoramio_-_neverdance_(1).jpg",
+      "originalTitle": "File:喀纳斯 观鱼亭远眺 - panoramio - neverdance (1).jpg"
+    }
+  ],
+  "moon-bay": [
+    {
+      "src": "images/moon-bay__0.webp",
+      "caption": "喀纳斯月亮湾",
+      "credit": "Yanxutong1215 · CC BY-SA 4.0",
+      "author": "Yanxutong1215",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:%E5%96%80%E7%BA%B3%E6%96%AF%E6%99%AF%E5%8C%BA%E6%9C%88%E4%BA%AE%E6%B9%BE.jpg",
+      "originalTitle": "File:喀纳斯景区月亮湾.jpg"
+    }
+  ],
+  "baihaba-village": [
+    {
+      "src": "images/baihaba-village__0.webp",
+      "caption": "白哈巴：木屋、围栏与山间溪流",
+      "credit": "Bohao Zhao · CC BY 3.0",
+      "author": "Bohao Zhao",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:%D0%94%D0%B0%D0%BB%D1%8C%D0%BD%D0%B5%D0%B9_%D0%B3%D1%80%D0%B0%D0%BD%D0%B8%D1%86%D0%B5_%D0%9A%D0%B8%D1%82%D0%B0%D1%8F_%D0%B4%D0%B5%D1%80%D0%B5%D0%B2%D0%BD%D0%B5_-_China%27s_Farthest_Border_Village_-_panoramio.jpg",
+      "originalTitle": "File:Дальней границе Китая деревне - China's Farthest Border Village - panoramio.jpg"
+    }
+  ],
+  "hemu-village": [
+    {
+      "src": "images/hemu-village__0.webp",
+      "caption": "群山与森林环抱的禾木村",
+      "credit": "Nyx Ning · CC BY-SA 3.0",
+      "author": "Nyx Ning",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:%E6%96%B0%E7%96%86-%E7%A6%BE%E6%9C%A8.%E9%BB%84%E6%98%8F_-_panoramio.jpg",
+      "originalTitle": "File:新疆-禾木.黄昏 - panoramio.jpg"
+    },
+    {
+      "src": "images/hemu-village__1.webp",
+      "caption": "雪后的禾木村",
+      "credit": "Leeinm · CC BY-SA 4.0",
+      "author": "Leeinm",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Hemu_Village_in_the_snow.jpg",
+      "originalTitle": "File:Hemu Village in the snow.jpg"
+    }
+  ],
+  "altay-city": [
+    {
+      "src": "images/altay-city__0.webp",
+      "caption": "阿勒泰市区全景（冬季）",
+      "credit": "陈琛 · CC BY-SA 3.0",
+      "author": "陈琛",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:%E6%96%B0%E7%96%86%E9%98%BF%E5%8B%92%E6%B3%B0%E5%B8%82._-_panoramio.jpg",
+      "originalTitle": "File:新疆阿勒泰市. - panoramio.jpg"
+    }
+  ],
+  "fuyun-town": [
+    {
+      "src": "images/fuyun-town__0.webp",
+      "caption": "富蕴的冬日雪景",
+      "credit": "张涛 · CC BY-SA 3.0",
+      "author": "张涛",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:%E7%BE%8E%E4%B8%BD%E7%9A%84%E5%AF%8C%E8%95%B4_-_panoramio.jpg",
+      "originalTitle": "File:美丽的富蕴 - panoramio.jpg"
+    }
+  ],
+  "kekesuli-lake": [
+    {
+      "src": "images/kekesuli-lake__0.webp",
+      "caption": "富蕴山间湖泊雪景（可可苏里一带示意）",
+      "credit": "张涛 · CC BY-SA 3.0",
+      "author": "张涛",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:%E5%B1%B1%E4%B8%AD%E6%98%8E%E9%95%9C_-_panoramio.jpg",
+      "originalTitle": "File:山中明镜 - panoramio.jpg"
+    }
+  ],
+  "koktokay": [
+    {
+      "src": "images/koktokay__0.webp",
+      "caption": "可可托海：额尔齐斯大峡谷",
+      "credit": "Yanxutong1215 · CC BY-SA 4.0",
+      "author": "Yanxutong1215",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:%E5%8F%AF%E5%8F%AF%E6%89%98%E6%B5%B7%E6%99%AF%E5%8C%BA%E9%A2%9D%E5%B0%94%E9%BD%90%E6%96%AF%E5%A4%A7%E5%B3%A1%E8%B0%B7.jpg",
+      "originalTitle": "File:可可托海景区额尔齐斯大峡谷.jpg"
+    }
+  ],
+  "ulungur-lake": [
+    {
+      "src": "images/ulungur-lake__0.webp",
+      "caption": "乌伦古湖的芦苇岸线",
+      "credit": "HaziiDozen · CC BY-SA 4.0",
+      "author": "HaziiDozen",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:%E4%B9%8C%E4%BC%A6%E5%8F%A4%E6%B9%96_2012-08-20_(03).jpg",
+      "originalTitle": "File:乌伦古湖 2012-08-20 (03).jpg"
+    }
+  ],
+  "sayram-lake": [
+    {
+      "src": "images/sayram-lake__0.webp",
+      "caption": "赛里木湖与雪山",
+      "credit": "Fumikas Sagisavas · CC0",
+      "author": "Fumikas Sagisavas",
+      "license": "CC0",
+      "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "source": "https://commons.wikimedia.org/wiki/File:Sayram_Lake_scenery.jpg",
+      "originalTitle": "File:Sayram Lake scenery.jpg"
+    },
+    {
+      "src": "images/sayram-lake__1.webp",
+      "caption": "赛里木湖畔的灯塔",
+      "credit": "Fumikas Sagisavas · CC0",
+      "author": "Fumikas Sagisavas",
+      "license": "CC0",
+      "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "source": "https://commons.wikimedia.org/wiki/File:Lighthouse_on_the_shore_of_Sayram_Lake.jpg",
+      "originalTitle": "File:Lighthouse on the shore of Sayram Lake.jpg"
+    }
+  ],
+  "guozigou-bridge": [
+    {
+      "src": "images/guozigou-bridge__0.webp",
+      "caption": "果子沟大桥与峡谷",
+      "credit": "千里走单骑 · CC BY-SA 3.0",
+      "author": "千里走单骑",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Guozigou_Bridge.jpg",
+      "originalTitle": "File:Guozigou Bridge.jpg"
+    }
+  ],
+  "yining-city": [
+    {
+      "src": "images/yining-city__0.webp",
+      "caption": "伊宁夜色中的拜图拉清真寺",
+      "credit": "Akira CA · CC BY-SA 4.0",
+      "author": "Akira CA",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Batul_Mosque_of_Yining.jpg",
+      "originalTitle": "File:Batul Mosque of Yining.jpg"
+    }
+  ],
+  "six-star-street": [
+    {
+      "src": "images/six-star-street__0.webp",
+      "caption": "六星街清真寺",
+      "credit": "HaziiDozen · CC BY-SA 4.0",
+      "author": "HaziiDozen",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:%E5%85%AD%E6%98%9F%E8%A1%97%E6%B8%85%E7%9C%9F%E5%AF%BA.jpg",
+      "originalTitle": "File:六星街清真寺.jpg"
+    }
+  ],
+  "kazanqi": [
+    {
+      "src": "images/kazanqi__0.webp",
+      "caption": "伊宁老城集市（区域示意）",
+      "credit": "0999 · CC BY-SA 3.0",
+      "author": "0999",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:%E4%BC%8A%E5%AE%81%E5%9F%8E%E5%8D%97%E5%8C%BA%E5%B0%8F%E8%BD%A6%E5%95%86%E8%B4%A9_-_panoramio.jpg",
+      "originalTitle": "File:伊宁城南区小车商贩 - panoramio.jpg"
+    }
+  ],
+  "zhaosu-wetland": [
+    {
+      "src": "images/zhaosu-wetland__0.webp",
+      "caption": "昭苏特克斯河国家湿地公园",
+      "credit": "HaziiDozen · CC BY-SA 4.0",
+      "author": "HaziiDozen",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:%E6%96%B0%E7%96%86%E6%98%AD%E8%8B%8F%E7%89%B9%E5%85%8B%E6%96%AF%E6%B2%B3%E5%9B%BD%E5%AE%B6%E6%B9%BF%E5%9C%B0%E5%85%AC%E5%9B%AD%E5%86%855.jpg",
+      "originalTitle": "File:新疆昭苏特克斯河国家湿地公园内5.jpg"
+    }
+  ],
+  "xiata-scenic": [
+    {
+      "src": "images/xiata-scenic__0.webp",
+      "caption": "夏塔方向的雪峰、云杉与草甸",
+      "credit": "lwtt93 from Shanghai, China · CC BY 2.0",
+      "author": "lwtt93 from Shanghai, China",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Xinjiang_DSC_8258_(3716304776).jpg",
+      "originalTitle": "File:Xinjiang DSC 8258 (3716304776).jpg"
+    }
+  ],
+  "zhaosu-town": [
+    {
+      "src": "images/zhaosu-town__0.webp",
+      "caption": "昭苏夏日：油菜花田与天山雪峰",
+      "credit": "lwtt93 from Shanghai, China · CC BY 2.0",
+      "author": "lwtt93 from Shanghai, China",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Xinjiang_DSC_8179_(3813626261).jpg",
+      "originalTitle": "File:Xinjiang DSC 8179 (3813626261).jpg"
+    }
+  ],
+  "tekes-bagua-city": [
+    {
+      "src": "images/tekes-bagua-city__0.webp",
+      "caption": "特克斯八卦城中心街景",
+      "credit": "Nyx Ning · CC BY-SA 3.0",
+      "author": "Nyx Ning",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:%E6%96%B0%E7%96%86-%E7%89%B9%E5%85%8B%E6%96%AF-%E5%85%AB%E5%8D%A6%E5%9F%8E-%E4%B9%8B%E4%B8%80%E5%8D%A6-%E6%88%91%E5%9C%A8%E5%9F%8E%E4%B8%AD%E5%BF%83_-_panoramio.jpg",
+      "originalTitle": "File:新疆-特克斯-八卦城-之一卦-我在城中心 - panoramio.jpg"
+    }
+  ],
+  "kalajun": [
+    {
+      "src": "images/kalajun__0.webp",
+      "caption": "喀拉峻草原与天山雪岭",
+      "credit": "Akira CA · CC BY-SA 4.0",
+      "author": "Akira CA",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Kalajun_Grassland.jpg",
+      "originalTitle": "File:Kalajun Grassland.jpg"
+    }
+  ],
+  "qiongkushitai": [
+    {
+      "src": "images/qiongkushitai__0.webp",
+      "caption": "特克斯的立体草原（琼库什台—喀拉峻一带示意）",
+      "credit": "Ke Liu · CC BY-SA 3.0",
+      "author": "Ke Liu",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Run_Through_(167936773).jpeg",
+      "originalTitle": "File:Run Through (167936773).jpeg"
+    },
+    {
+      "src": "images/qiongkushitai__1.webp",
+      "caption": "琼库什台的哈萨克族老人",
+      "credit": "Ceyhun Kavakci · CC BY-SA 2.0",
+      "author": "Ceyhun Kavakci",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Old_Men_of_Kazakh_Tribe.jpg",
+      "originalTitle": "File:Old Men of Kazakh Tribe.jpg"
+    }
+  ],
+  "nalati": [
+    {
+      "src": "images/nalati__0.webp",
+      "caption": "那拉提：雪山下的草坡与木屋",
+      "credit": "User:CatOnMars · CC BY 4.0",
+      "author": "User:CatOnMars",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:XM_-_Narat_-_View_of_the_Mountains.jpg",
+      "originalTitle": "File:XM - Narat - View of the Mountains.jpg"
+    },
+    {
+      "src": "images/nalati__1.webp",
+      "caption": "俯瞰那拉提空中草原",
+      "credit": "Benjamin W. · CC BY-SA 3.0",
+      "author": "Benjamin W.",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:%E9%B8%9F%E8%A7%88%E9%82%A3%E6%8B%89%E6%8F%90%E7%A9%BA%E4%B8%AD%E8%8D%89%E5%8E%9F_-_panoramio.jpg",
+      "originalTitle": "File:鸟览那拉提空中草原 - panoramio.jpg"
+    }
+  ],
+  "nalati-town": [
+    {
+      "src": "images/nalati-town__0.webp",
+      "caption": "那拉提镇沿街的木屋与草场",
+      "credit": "Voidvector · CC BY-SA 4.0",
+      "author": "Voidvector",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:%E9%82%A3%E6%8B%89%E6%8F%90%E9%95%87_(IMG_20170512_164224).jpg",
+      "originalTitle": "File:那拉提镇 (IMG 20170512 164224).jpg"
+    }
+  ],
+  "qiaoerma": [
+    {
+      "src": "images/qiaoerma__0.webp",
+      "caption": "乔尔玛烈士纪念馆",
+      "credit": "逆襲のあまのじゃく · CC BY-SA 4.0",
+      "author": "逆襲のあまのじゃく",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:%E4%B9%94%E5%B0%94%E7%8E%9B%E7%83%88%E5%A3%AB%E7%BA%AA%E5%BF%B5%E9%A6%86.jpg",
+      "originalTitle": "File:乔尔玛烈士纪念馆.jpg"
+    }
+  ],
+  "bayanbulak": [
+    {
+      "src": "images/bayanbulak__0.webp",
+      "caption": "巴音布鲁克：开都河湾与草原山丘",
+      "credit": "lwtt93 from Shanghai, China · CC BY 2.0",
+      "author": "lwtt93 from Shanghai, China",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Xinjiang_Bayinbuluke_China_(3715440219).jpg",
+      "originalTitle": "File:Xinjiang Bayinbuluke China (3715440219).jpg"
+    },
+    {
+      "src": "images/bayanbulak__1.webp",
+      "caption": "开都河在草原上蜿蜒",
+      "credit": "lwtt93 from Shanghai, China · CC BY 2.0",
+      "author": "lwtt93 from Shanghai, China",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Xinjiang_Bayinbuluk_Grassland(HDR)_(7105599245).jpg",
+      "originalTitle": "File:Xinjiang Bayinbuluk Grassland(HDR) (7105599245).jpg"
+    }
+  ],
+  "bayanbulak-town": [
+    {
+      "src": "images/bayanbulak-town__0.webp",
+      "caption": "巴音布鲁克草原的云与草场（镇区周边示意）",
+      "credit": "lwtt93 from Shanghai, China · CC BY 2.0",
+      "author": "lwtt93 from Shanghai, China",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Xinjiang_Bayinbuluk_Grassland(HDR2)_(7109014119).jpg",
+      "originalTitle": "File:Xinjiang Bayinbuluk Grassland(HDR2) (7109014119).jpg"
+    }
+  ],
+  "kuqa-grand-canyon": [
+    {
+      "src": "images/kuqa-grand-canyon__0.webp",
+      "caption": "库车大峡谷（天山神秘大峡谷）",
+      "credit": "liuzusai刘祖赛 · CC BY 3.0",
+      "author": "liuzusai刘祖赛",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:%E5%BA%93%E8%BD%A6%E5%A4%A7%E5%B3%A1%E8%B0%B7_2014-05_liuzusai_-_panoramio.jpg",
+      "originalTitle": "File:库车大峡谷 2014-05 liuzusai - panoramio.jpg"
+    }
+  ],
+  "kuqa-old-city": [
+    {
+      "src": "images/kuqa-old-city__0.webp",
+      "caption": "库车老城的彩色门窗与街巷",
+      "credit": "Windmemories · CC BY-SA 4.0",
+      "author": "Windmemories",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:20240323_Streets_in_the_old_town_of_Kuqa_07.jpg",
+      "originalTitle": "File:20240323 Streets in the old town of Kuqa 07.jpg"
+    }
+  ],
+  "kuqa-city": [
+    {
+      "src": "images/kuqa-city__0.webp",
+      "caption": "库车老城内的第一女子师范学校旧址",
+      "credit": "HaziiDozen · CC BY-SA 4.0",
+      "author": "HaziiDozen",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:%E7%AC%AC%E4%B8%80%E5%A5%B3%E5%AD%90%E5%B8%88%E8%8C%83%E5%AD%A6%E6%A0%A1%E6%97%A7%E5%9D%80_(%E5%BA%93%E8%BD%A6%E5%B8%82).jpg",
+      "originalTitle": "File:第一女子师范学校旧址 (库车市).jpg"
+    }
+  ]
+}

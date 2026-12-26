@@ -23,6 +23,22 @@
 
 HTML 文件下载后可以直接双击打开。地点、图片、筛选、编辑、行程整理和导入导出可以离线使用，地图底图和在线道路路线需要联网。
 
+## 再看北疆示例
+
+北疆示例展示了同一套框架在大范围自驾环线中的用法，包含乌鲁木齐、阿勒泰、赛湖伊犁、独库公路和库车南延等 40 个地点。它额外演示了内置离线手绘底图、建议环线图例、区域路线配色和季节性道路提示。
+
+<p>
+  <a href="https://github.com/Dawn-zxj/travel-map/releases/latest/download/north-xinjiang.html"><strong>下载可直接打开的北疆地图 HTML</strong></a>
+  ·
+  <a href="https://github.com/Dawn-zxj/travel-map/releases/latest/download/north-xinjiang.zip"><strong>下载完整北疆示例 ZIP</strong></a>
+  ·
+  <a href="examples/north-xinjiang/"><strong>查看北疆示例数据</strong></a>
+</p>
+
+![北疆示例地图](docs/images/preview-north-xinjiang.png)
+
+北疆地图打开后可以先使用“手绘”底图离线查看整体路线。它的在线路网和卫星底图显式配置为高德地图与 GCJ-02 显示坐标。切换在线底图或重新生成沿公路路线时，需要联网。
+
 ### 地图总览
 
 ![西藏示例地图总览](docs/images/preview.png)
@@ -109,6 +125,8 @@ pnpm release:zip
 
 `pnpm build` 默认构建西藏示例。`pnpm build:starter` 构建最小模板。其他数据包可以把 `trip.json` 作为 `scripts/build.mjs` 的第二个参数传入。
 
+北疆示例可以使用 `pnpm validate:north-xinjiang`、`pnpm build:north-xinjiang` 和 `pnpm release:north-xinjiang` 单独校验、构建和打包。
+
 `pnpm validate` 会检查默认示例。检查其他数据包时运行 `node scripts/validate-data.mjs path/to/trip.json`。它会检查地点 id、坐标、配置引用和图片文件，减少 agent 生成数据后才发现路径错误的情况。
 
 ## 交互能力
@@ -134,6 +152,7 @@ src/
 examples/
   starter/               可复制的最小模板
   tibet-2027/            完整的西藏示例数据包
+  north-xinjiang/        完整的北疆自驾示例数据包
 scripts/
   build.mjs              构建单文件 HTML
   trip-data.mjs          数据包加载和校验

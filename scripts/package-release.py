@@ -20,7 +20,8 @@ config_path = resolve_from_root(config_arg)
 config = json.loads(config_path.read_text(encoding="utf-8"))
 project_id = config.get("id", "trip-map")
 project_title = config.get("title", "旅行地图")
-map_path = resolve_from_root(os.environ.get("TRIP_MAP_OUTPUT", "dist/index.html"))
+map_arg = sys.argv[3] if len(sys.argv) > 3 else os.environ.get("TRIP_MAP_OUTPUT", "dist/index.html")
+map_path = resolve_from_root(map_arg)
 output_arg = sys.argv[2] if len(sys.argv) > 2 else os.environ.get("TRIP_RELEASE_OUTPUT", f"release/{project_id}.zip")
 output_path = resolve_from_root(output_arg)
 example_dir = config_path.parent
@@ -40,12 +41,13 @@ def add_file(source: Path, target: str, required: bool = False) -> None:
 
 add_file(map_path, f"{project_id}.html", required=True)
 add_file(ROOT / "README.md", "README.md")
+license_doc = "图片来源与许可-北疆.md" if project_id == "north-xinjiang-loop" else "图片来源与许可.md"
 for source, target in [
     (ROOT / "LICENSE", "LICENSE"),
     (ROOT / "docs" / "使用说明.md", "使用说明.md"),
     (ROOT / "docs" / "数据格式.md", "数据格式.md"),
     (ROOT / "docs" / "复刻西藏示例.md", "复刻西藏示例.md"),
-    (ROOT / "docs" / "图片来源与许可.md", "图片来源与许可.md"),
+    (ROOT / "docs" / license_doc, license_doc),
     (ROOT / "docs" / "architecture.md", "architecture.md"),
     (ROOT / "docs" / "publication-checklist.md", "发布前检查.md"),
 ]:

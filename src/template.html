@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#103c30">
+  <meta name="theme-color" content="#0c3042">
   <meta id="metaDescription" name="description" content="可编辑旅行地图">
   <title id="documentTitle">可编辑旅行地图</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23103c30'/%3E%3Ccircle cx='44' cy='21' r='7' fill='%23e9be79'/%3E%3Cpath d='M8 49 24 24l9 14 8-10 15 21Z' fill='%23fff9eb'/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230c3042'/%3E%3Ccircle cx='44' cy='20' r='7' fill='%23f0c27b'/%3E%3Cpath d='M7 48 24 22l9 12.5 8-9.5 16 23Z' fill='%23fff9eb'/%3E%3Cpath d='M7 53c8-3.5 15-3.5 23 0s15 3.5 27 0' stroke='%2379c4cf' stroke-width='3.4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
   <style>
 /*__LEAFLET_CSS__*/
 /*__PLUGIN_CSS__*/
@@ -19,10 +19,11 @@
       <div class="brand">
         <div class="brand-mark" aria-hidden="true">
           <svg viewBox="0 0 40 40" fill="none">
-            <circle cx="28.5" cy="11.5" r="4.6" fill="#edc681"/>
-            <path d="M2.8 31.5 13.6 13l6.2 8.6 4.7-5.5 12.4 15.4Z" fill="#fff9eb"/>
-            <path d="m9.8 20.7 3.8-7.7 3.7 5.2" stroke="#d9a56a" stroke-width="1.1" stroke-linejoin="round"/>
-            <path d="M3 33.2h34" stroke="rgba(255,249,235,.55)" stroke-width="1.2" stroke-linecap="round"/>
+            <circle cx="28.8" cy="11" r="4.7" fill="#f0c57f"/>
+            <path d="M2.4 29.3 13.7 11.7l6 8.4 4.9-5.7 12.1 15.6Z" fill="#fff9eb"/>
+            <path d="m9.9 19.6 3.8-7.4 3.5 4.9" stroke="#d9a56a" stroke-width="1.1" stroke-linejoin="round"/>
+            <path d="M3 32.2c4.3-1.9 8.4-1.9 12.7 0s8.3 1.9 12.7 0 7.1-1.5 8.9-.8" stroke="#8fd2dc" stroke-width="1.7" stroke-linecap="round"/>
+            <path d="M4.5 35.5c3.8-1.4 7.5-1.4 11.2 0s7.3 1.4 11 0 5.8-1 7.7-.6" stroke="rgba(255,249,235,.48)" stroke-width="1.2" stroke-linecap="round"/>
           </svg>
         </div>
         <div class="brand-text">
@@ -52,7 +53,7 @@
         <div class="sidebar-top">
           <div class="search-wrap">
             <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.4"/><path d="m16 16 4.5 4.5"/></svg>
-            <input id="searchInput" type="search" placeholder="搜索景点、机位或关键词…" autocomplete="off" spellcheck="false" aria-label="搜索地点">
+            <input id="searchInput" type="search" placeholder="搜索景点、公路或关键词…" autocomplete="off" spellcheck="false" aria-label="搜索地点">
             <button id="clearSearch" class="search-clear" type="button" hidden aria-label="清空搜索">×</button>
           </div>
           <div class="edit-row">
@@ -93,7 +94,8 @@
 
         <div class="map-topbar">
           <div class="segmented" role="group" aria-label="切换底图">
-            <button id="btnRoad" type="button" class="active" aria-pressed="true">路网</button>
+            <button id="btnArt" type="button" class="active" aria-pressed="true" title="内置地形底图，离线可用">手绘</button>
+            <button id="btnRoad" type="button" aria-pressed="false" title="在线高德路网">路网</button>
             <button id="btnSat" type="button" aria-pressed="false">卫星</button>
           </div>
           <button id="btnRoutes" type="button" class="map-pill active" aria-pressed="true" title="显示/隐藏建议主线和路程"><span class="route-dot"></span>建议路线</button>
@@ -107,7 +109,7 @@
         </div>
 
         <div id="routeLegend" class="route-legend" aria-label="建议路线图例">
-          <div class="legend-title">路线图例 · 示意</div>
+          <div class="legend-title">建议环线 · 图例</div>
           <div id="routeLegendRows"></div>
           <div class="legend-row" id="customLegend" hidden><span class="legend-line custom"></span><span id="customLegendLabel">我的自选路线</span></div>
         </div>
@@ -182,8 +184,8 @@
           <textarea id="fDesc" rows="3" maxlength="800" placeholder="为什么值得去、适合什么光线、有什么坑？"></textarea>
         </label>
         <label class="field">
-          <span>冬季提示</span>
-          <textarea id="fWinter" rows="2" maxlength="500" placeholder="例如：可能封路、观光车班次、路面结冰、营业情况…"></textarea>
+          <span>出行贴士</span>
+          <textarea id="fWinter" rows="2" maxlength="500" placeholder="例如：花期、预约、封路、边防证、昼夜温差…"></textarea>
         </label>
         <label class="field">
           <span>参考链接（选填，以 http:// 或 https:// 开头）</span>

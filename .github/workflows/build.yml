@@ -29,3 +29,7 @@ jobs:
         run: pnpm build
       - name: Build starter package
         run: pnpm build:starter
+      - name: Validate North Xinjiang example
+        run: pnpm validate:north-xinjiang
+      - name: Build North Xinjiang example
+        run: pnpm build:north-xinjiang

@@ -242,7 +242,9 @@
       for (const place of waypointPlaces(before, placeById)) addRouteWaypoint(path, place);
       for (const place of waypointPlaces(profile.routeWaypoints, placeById)) addRouteWaypoint(path, place);
       for (const cluster of orderedClusters) addRouteWaypoint(path, cluster.anchor);
-      const skipAfter = profile.skipAfterWhenEndId && profile.skipAfterWhenEndId === endId;
+      const skipAfterWhenEndAreaIn = Array.isArray(profile.skipAfterWhenEndAreaIn) ? profile.skipAfterWhenEndAreaIn : [];
+      const skipAfter = (profile.skipAfterWhenEndId && profile.skipAfterWhenEndId === endId)
+        || (end && skipAfterWhenEndAreaIn.includes(end.area));
       if (!skipAfter) {
         for (const place of waypointPlaces(profile.afterWaypoints, placeById)) addRouteWaypoint(path, place);
       }
@@ -255,4 +257,3 @@
   window.TravelMapRoutePlanner = plannerApi;
   window.TibetRoutePlanner = plannerApi;
 })();
-

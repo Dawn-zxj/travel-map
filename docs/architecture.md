@@ -20,6 +20,8 @@ node scripts/build.mjs dist/other-trip.html path/to/trip.json
 - images.json 以地点 ID 为键保存图片路径、图注、署名、许可和来源。
 - assets/ 保存构建时内嵌的图片文件。
 
+数据包还可以在 `trip.json` 中声明 `offlineBase`。构建器会从 `assets` 读取图片并嵌入 HTML，页面以 Leaflet 图片覆盖层显示它。`offlineBase.bounds` 使用 WGS84 的 `[[南纬, 西经], [北纬, 东经]]`，适合区域级手绘底图或经过许可的离线栅格图。
+
 新增地点时只需在 places.json 增加记录，并按需在 images.json 增加图片。新增交通节点时把 category 设为 hub，它会自动进入起点和终点候选列表。需要改变路线顺序或合并方式时，在 trip.json 调整 planner，不需要修改 route-planner.js。scripts/validate-data.mjs 可以在构建前检查引用和文件路径。
 
 ## 路线规划
@@ -32,6 +34,7 @@ src/route-planner.js 不包含特定地区名称。它接收地点、选中的�
 - areaProfiles 设置进入锚点、沿途节点、离开节点和返回节点
 - areaOrder 与 startAreaOrders 设置跨地区访问顺序
 - endpointOrder 设置起终点候选排序
+- skipAfterWhenEndAreaIn 可以在终点位于指定区域时省略某个区域的返回点，适合北疆这类可以从南延地区结束行程的环线。
 
 规划器只负责生成路线节点。在线道路几何和里程匹配由 src/app.js 调用 OSRM 完成，服务失败时保留直线示意。
 
@@ -45,6 +48,8 @@ src/route-planner.js 不包含特定地区名称。它接收地点、选中的�
 
 `map.provider` 用于选择默认服务行为，当前内置 `osm` 和 `amap` 两种默认配置。`map.coordinateSystem` 支持 `wgs84` 和 `gcj02`。道路图和卫星图可以通过 `map.baseLayers.road`、`map.baseLayers.satellite` 自定义，单个图层需要提供 Leaflet 瓦片 URL，也可以在 `layers` 数组中叠加多个图层。自定义搜索链接放在 `map.search.urlTemplate`，可使用 `{query}`、`{lat}` 和 `{lng}` 占位符。
 
+北疆示例还展示了 `offlineBase`。它默认打开“手绘”底图，在线路网和卫星图显式使用高德与 GCJ-02 显示坐标。离线底图适合展示区域关系和建议路线，不能替代实时导航。
+
 使用国外地区时，请从 `examples/starter/trip.json` 开始，保留 `wgs84`，再按照地图服务许可替换瓦片 URL。只有使用明确要求 GCJ-02 的中国地图服务时才配置 `gcj02`。
 
 ## 验证
@@ -53,4 +58,5 @@ src/route-planner.js 不包含特定地区名称。它接收地点、选中的�
 - pnpm test 运行浏览器回归测试
 - pnpm previews 生成文档截图和示例导出
 - pnpm release:zip 生成可分享的压缩包
+- pnpm release:north-xinjiang 生成北疆示例的 HTML 和 ZIP
 
