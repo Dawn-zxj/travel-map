@@ -18,6 +18,8 @@ Use the area tabs, category chips, priority filter, and search box to narrow the
 4. Reorder places manually or click **Generate recommended route**.
 5. The planner groups nearby places into route nodes and keeps every selected place in the itinerary list.
 
+Use **Auto-plan by day** to split the selected places using the trip package's daily capacity. Each day shows distance, driving time, visit time, expected start and end time, and a warning when the total exceeds the available minutes. Change a start time or visit duration directly in the card. Drag a place to another day, or use its day selector. Road segments use a different color for each day.
+
 When online, each route leg is sent to the public OSRM service and drawn along available roads. If a leg cannot be matched, the map keeps a dashed straight-line fallback and preserves the route order.
 
 Places marked **Stay nearby** are scenic areas where an overnight stay can reduce backtracking. The note comes from the data package. It does not represent a hotel search, price, availability, or a reservation.
@@ -31,6 +33,8 @@ Use the hide button on a card or in the place details. Hidden places are removed
 Enable edit mode to drag a pin or open the place editor. You can change the name, area, category, priority, coordinates, visit time, notes, image-related metadata, and overnight recommendation. Add a place by clicking **Add place**, then clicking the map.
 
 Coordinates entered in the editor are WGS84. A China-specific map provider can convert them at display time when the trip package sets `coordinateSystem` to `gcj02`.
+
+The editor's **Search place coordinates** box uses `map.geocoder`. Search results can fill the form or create a place immediately. The saved place records the provider, search query, and timestamp. Search is unavailable offline and depends on the configured provider's CORS and usage policy.
 
 ## Save and transfer work
 

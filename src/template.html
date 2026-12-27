@@ -169,6 +169,18 @@
             <input id="fLng" type="number" step="0.000001" min="-180" max="180" inputmode="decimal" required>
           </label>
         </div>
+        <div class="geocoder-box">
+          <div class="geocoder-head"><strong>搜索地点坐标</strong><span>可搜索景点、城市或地址</span></div>
+          <div class="geocoder-search-row">
+            <input id="fGeoQuery" type="search" maxlength="180" placeholder="例如：纳木措扎西半岛" autocomplete="off">
+            <button id="fGeoSearch" type="button" class="btn btn-ghost">搜索</button>
+          </div>
+          <div id="geocoderStatus" class="geocoder-status" aria-live="polite"></div>
+          <div id="geocoderResults" class="geocoder-results"></div>
+          <input id="fCoordinateSource" type="hidden">
+          <input id="fGeocodedQuery" type="hidden">
+          <input id="fGeocodedAt" type="hidden">
+        </div>
         <div class="grid-2">
           <label class="field">
             <span>建议游玩时间</span>
@@ -306,6 +318,7 @@
             </label>
           </div>
           <p class="field-note" id="itineraryHint">设置起点和终点后点「生成推荐路线」。系统会按区域和道路方向排顺序，附近景点会合并成一个路线节点。景点带“建议周边住宿”标记时，可优先把夜宿安排在景点附近，减少当天往返。在线时按公开路网绘制沿公路路线，断网时保留直线示意。</p>
+          <div class="itinerary-toolbar"><span>拖动地点可跨天安排，时间和停留分钟可直接修改</span><button type="button" id="itineraryAutoPlan" class="btn btn-ghost btn-small">自动按天安排</button></div>
           <div id="itineraryList" class="itinerary-list"></div>
           <div id="itineraryRouteLine" class="itinerary-route-line"></div>
           <div id="itinerarySummary" class="itinerary-summary" hidden></div>

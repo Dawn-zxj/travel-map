@@ -95,6 +95,13 @@ function validateMapConfig(config) {
     if (search.urlTemplate !== undefined) ensure(typeof search.urlTemplate === 'string' && search.urlTemplate.trim(), 'trip.json.map.search.urlTemplate 必须是非空字符串');
     if (search.label !== undefined) ensure(typeof search.label === 'string', 'trip.json.map.search.label 必须是字符串');
   }
+  const geocoder = map.geocoder || map.geocoding;
+  if (geocoder !== undefined) {
+    ensure(geocoder && typeof geocoder === 'object' && !Array.isArray(geocoder), 'trip.json.map.geocoder 必须是对象');
+    if (geocoder.provider !== undefined) ensure(typeof geocoder.provider === 'string' && geocoder.provider.trim(), 'trip.json.map.geocoder.provider 必须是非空字符串');
+    if (geocoder.urlTemplate !== undefined) ensure(typeof geocoder.urlTemplate === 'string' && geocoder.urlTemplate.trim(), 'trip.json.map.geocoder.urlTemplate 必须是非空字符串');
+    if (geocoder.attribution !== undefined) ensure(typeof geocoder.attribution === 'string', 'trip.json.map.geocoder.attribution 必须是字符串');
+  }
 }
 
 export function validateTripPackage(pkg) {

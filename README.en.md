@@ -11,6 +11,8 @@ This project turns research results into an interactive map. You can filter plac
 
 The project is configuration driven. A new region mainly needs a new travel data package. The page layout, editing tools, filters, itinerary panel, road routing, import and export features can stay the same.
 
+The itinerary panel supports day cards and a timeline. It estimates driving and visit time, flags days that exceed the configured capacity, accepts cross-day drag and drop, and colors road segments by day. The place editor also provides configurable geocoding search with one-click fill or add actions.
+
 ## Try the examples
 
 ### Tibet example
@@ -86,6 +88,9 @@ The starter package uses WGS84, OpenStreetMap road tiles, and Esri World Imagery
 - Hide places temporarily and restore them later.
 - Add, edit, move, and remove places.
 - Choose start and end points.
+- Plan a day-by-day timeline with start time, visit minutes, notes, and feasibility warnings.
+- Drag places across days and show each day's road segments in a separate color.
+- Search for a place, city, or address through the configured geocoder and add the result directly.
 - Group nearby places into route calculation nodes while keeping each place in the itinerary list.
 - Match generated route legs to public road geometry through OSRM when online.
 - Mark scenic places where staying nearby is recommended.
@@ -123,7 +128,7 @@ node scripts/build.mjs dist/other-trip.html path/to/trip.json
 
 Releases follow semantic versioning. Patch releases such as `1.6.1` contain documentation updates, data corrections, UI refinements, and backward-compatible fixes. A new minor version is used for a backward-compatible feature that needs a new capability description. A major version is reserved for breaking changes.
 
-The current release is [v1.6.1](https://github.com/Dawn-zxj/travel-map/releases/tag/v1.6.1). See [CHANGELOG.md](CHANGELOG.md) for release notes.
+The current release is [v1.7.0](https://github.com/Dawn-zxj/travel-map/releases/tag/v1.7.0). See [CHANGELOG.md](CHANGELOG.md) for release notes.
 
 ## Services and licenses
 

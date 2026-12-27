@@ -27,6 +27,8 @@ Edit `places.json` and keep every `id` unique. Use WGS84 coordinates. Keep the c
 
 Use `category: "hub"` for airports, stations, and transport nodes needed by the route planner. Use `overnightRecommended` on scenic places where staying nearby is more practical than returning to a city. Use `mapVisible: false` for route-only nodes that should not appear as pins.
 
+Set `planner.tripDays`, `dayStartTime`, `dailyAvailableMin`, and `defaultStayMin` to enable the day timeline. The itinerary dialog keeps the same Tibet layout while adding daily cards, feasibility checks, cross-day drag and drop, and day-colored road segments. Add `map.geocoder` to let users search and add places from the editor.
+
 ## 4. Configure route grouping
 
 Update the `planner` section after the new places are in place.

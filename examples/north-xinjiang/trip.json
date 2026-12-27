@@ -33,6 +33,11 @@
   "map": {
     "provider": "amap",
     "coordinateSystem": "gcj02",
+    "geocoder": {
+      "provider": "nominatim",
+      "urlTemplate": "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&accept-language={lang}&q={query}",
+      "attribution": "Nominatim / OpenStreetMap"
+    },
     "center": [46.0, 86.1],
     "zoom": 6,
     "minZoom": 4,
@@ -51,6 +56,10 @@
     "opacity": 1
   },
   "planner": {
+    "tripDays": 15,
+    "dayStartTime": "08:30",
+    "dailyAvailableMin": 600,
+    "defaultStayMin": 120,
     "areaOrder": ["乌鲁木齐", "油城峡谷", "阿勒泰", "赛湖伊犁", "独库公路", "南延备选"],
     "startAreaOrders": {
       "乌鲁木齐": ["乌鲁木齐", "油城峡谷", "阿勒泰", "赛湖伊犁", "独库公路", "南延备选"],

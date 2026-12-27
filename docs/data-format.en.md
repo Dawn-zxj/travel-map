@@ -73,6 +73,43 @@ Set `mapVisible` to `false` for a route-only node that should remain available t
 
 `baseLayers.road` and `baseLayers.satellite` accept Leaflet tile layer definitions. Use a `layers` array when an imagery layer needs a separate label layer. Keep provider attribution in the configuration.
 
+Add `map.geocoder` when the editor should search places through a geocoding service.
+
+```json
+{
+  "map": {
+    "geocoder": {
+      "provider": "nominatim",
+      "urlTemplate": "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&accept-language={lang}&q={query}",
+      "attribution": "Nominatim / OpenStreetMap"
+    }
+  }
+}
+```
+
+The built-in normalizers understand Nominatim, Photon, and AMap-compatible `amap` or `gaode` responses. Search requires a network connection. Check provider CORS behavior, rate limits, attribution, and terms before publishing a package. A selected result stores `coordinateSource`, `geocodedQuery`, and `geocodedAt` on the place record.
+
+Set `planner.tripDays`, `dayStartTime`, `dailyAvailableMin`, and `defaultStayMin` to provide day-planning defaults. The itinerary panel calculates driving time, visit time, distance, start and end times, and feasibility warnings for each day. Users can edit a place's start time, visit minutes, and note, or drag it to another day.
+
+The legacy `itinerary` string ID array remains available for compatibility. Detailed day assignments are stored in `itineraryPlan`.
+
+```json
+{
+  "itineraryPlan": [
+    {
+      "placeId": "lake-viewpoint",
+      "day": 1,
+      "order": 0,
+      "startTime": "09:00",
+      "stayMin": 120,
+      "transportFromPrevious": "car",
+      "note": "Wait for morning mist",
+      "locked": false
+    }
+  ]
+}
+```
+
 ## Offline regional map
 
 ```json

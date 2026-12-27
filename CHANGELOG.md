@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.7.0
+
+- Added day-based itinerary cards with start times, visit minutes, notes, distance, driving time, end times, and feasibility warnings.
+- Added cross-day drag and drop, automatic day assignment, overnight suggestions at day endings, and day-colored custom route segments.
+- Kept the legacy `itinerary` ID array and added `itineraryPlan` for detailed day assignments.
+- Added configurable Nominatim, Photon, and AMap-compatible geocoding search with fill and direct-add actions.
+- Stored geocoding source, query, and timestamp metadata on places and included the fields in exports.
+- Updated the starter, Tibet, and North Xinjiang packages and the Chinese and English guides.
+
 ## 1.6.1
 
 - Added English README, user guide, data format guide, and Tibet recreation guide.

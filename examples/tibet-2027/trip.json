@@ -54,6 +54,11 @@
       "urlTemplate": "https://uri.amap.com/search?keyword={query}",
       "label": "在高德搜索 ↗"
     },
+    "geocoder": {
+      "provider": "nominatim",
+      "urlTemplate": "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&accept-language={lang}&q={query}",
+      "attribution": "Nominatim / OpenStreetMap"
+    },
     "center": [29.86, 92.55],
     "zoom": 8,
     "minZoom": 6,
@@ -72,6 +77,10 @@
     "maxZoom": 10
   },
   "planner": {
+    "tripDays": 9,
+    "dayStartTime": "08:30",
+    "dailyAvailableMin": 600,
+    "defaultStayMin": 120,
     "areaOrder": ["林芝", "拉萨", "纳木措", "其他", "日喀则"],
     "startAreaOrders": {
       "林芝": ["林芝", "拉萨", "纳木措", "其他", "日喀则"],

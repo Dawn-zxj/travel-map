@@ -27,6 +27,11 @@
         "attribution": "Tiles &copy; <a href=\"https://www.esri.com/\" target=\"_blank\" rel=\"noopener\">Esri</a>"
       }
     },
+    "geocoder": {
+      "provider": "nominatim",
+      "urlTemplate": "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&accept-language={lang}&q={query}",
+      "attribution": "Nominatim / OpenStreetMap"
+    },
     "center": [30, 110],
     "zoom": 6,
     "minZoom": 3,
@@ -34,7 +39,11 @@
   },
   "planner": {
     "areaOrder": ["城市", "郊外"],
-    "defaultClusterRadiusKm": 10
+    "defaultClusterRadiusKm": 10,
+    "tripDays": 3,
+    "dayStartTime": "09:00",
+    "dailyAvailableMin": 600,
+    "defaultStayMin": 90
   },
   "routeLegend": [
     { "style": "drive", "label": "路线" }

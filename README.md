@@ -1,6 +1,6 @@
 # 可扩展旅行地图
 
-[English README](README.en.md) · [英文使用指南](docs/user-guide.en.md) · [当前版本 v1.6.1](https://github.com/Dawn-zxj/travel-map/releases/tag/v1.6.1)
+[English README](README.en.md) · [英文使用指南](docs/user-guide.en.md) · [当前版本 v1.7.0](https://github.com/Dawn-zxj/travel-map/releases/tag/v1.7.0)
 
 [![Build map](https://github.com/Dawn-zxj/travel-map/actions/workflows/build.yml/badge.svg)](https://github.com/Dawn-zxj/travel-map/actions/workflows/build.yml)
 [![Latest release](https://img.shields.io/github/v/release/Dawn-zxj/travel-map?display_name=tag)](https://github.com/Dawn-zxj/travel-map/releases/latest)
@@ -134,6 +134,12 @@ pnpm release:zip
 
 `pnpm validate` 会检查默认示例。检查其他数据包时运行 `node scripts/validate-data.mjs path/to/trip.json`。它会检查地点 id、坐标、配置引用和图片文件，减少 agent 生成数据后才发现路径错误的情况。
 
+### 按天行程和地点搜索
+
+`trip.json` 的 `planner` 可以设置 `tripDays`、`dayStartTime`、`dailyAvailableMin` 和 `defaultStayMin`。打开“我的行程”后可以自动分天，也可以在每日卡片中修改开始时间、停留分钟、备注并拖动地点到其他日期。每一天会显示驾车距离、驾车时间、游玩时间、预计结束时间和可行性提示。`itinerary` 继续保存地点 ID 数组，新增的 `itineraryPlan` 保存每天的详细安排，因此旧备份仍然可以使用。
+
+在 `map.geocoder` 中配置地理编码服务。starter 使用 Nominatim 示例配置，也可以换成 Photon 或高德兼容接口。搜索结果会记录 `coordinateSource`、`geocodedQuery` 和 `geocodedAt`。地理编码需要网络，服务条款、调用限制和署名由使用者负责核对。
+
 ## 交互能力
 
 - 按地区、类型、优先级和关键词筛选地点
@@ -141,6 +147,10 @@ pnpm release:zip
 - 隐藏地点并随时恢复
 - 添加、编辑和拖动地点
 - 设置起点和终点并生成行程路线
+- 按天查看时间线，编辑开始时间、停留分钟和当天备注
+- 自动检查每天的驾车、游玩总时长，并提示超出可用时间的日期
+- 拖动地点跨天安排，按天使用不同颜色绘制路线
+- 在添加地点时搜索景点、城市或地址，并一键填入或加入地图
 - 将相近地点合并为路线计算节点，同时保留每个景点
 - 在适合过夜的景点上显示住宿建议，减少景点与固定住宿点之间的往返
 - 在线时绘制沿公路路线，服务不可用时保留直线示意
