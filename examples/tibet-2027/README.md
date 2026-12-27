@@ -1,5 +1,7 @@
 # 西藏旅行地图示例
 
+[English version](README.en.md)
+
 这是一份完整的示例数据包，展示了如何把 agent 调查得到的地区、景点、图片和路线整理成可操作的地图。
 
 ![西藏示例地图](../../docs/images/preview.png)

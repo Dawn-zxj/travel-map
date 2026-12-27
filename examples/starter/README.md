@@ -1,5 +1,7 @@
 # 可复制的最小旅行地图模板
 
+[English version](README.en.md)
+
 这是一个不绑定具体地区的最小数据包。复制整个 `starter` 目录，修改 `trip.json` 和 `places.json`，就可以开始制作自己的地图。
 
 模板默认使用 WGS84 坐标、OpenStreetMap 道路图和 Esri World Imagery 卫星图，适合国外地区或其他没有特殊坐标系要求的地图服务。底图、搜索链接和地图视野都在 `trip.json` 的 `map` 中配置。

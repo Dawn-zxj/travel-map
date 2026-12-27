@@ -1,5 +1,7 @@
 # 北疆大环线 · 旅行地图
 
+[English version](README.en.md)
+
 这个数据包沿用 [travel-map](https://github.com/Dawn-zxj/travel-map) 的交互与路线规划器，为北疆制作一份可直接双击打开的单文件离线旅行地图。
 
 ## 内容

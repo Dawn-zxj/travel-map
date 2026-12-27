@@ -1,0 +1,20 @@
+# North Xinjiang Loop Example
+
+This package uses the travel-map interactions and route planner for a large North Xinjiang self-drive loop.
+
+## Contents
+
+- 40 places across Urumqi, Altay, Sayram Lake, Ili, the Duku Highway, and the optional southern extension to Kuqa.
+- Route sections with colors, seasonal road notes, and loop planning rules.
+- Embedded WebP images with source and license records.
+- A real regional offline terrain image.
+- Editable itineraries with place filtering, route ordering, OSRM road matching, offline fallback, and JSON, GeoJSON, KML, GPX, and CSV export.
+
+Build the package from the repository root.
+
+```sh
+node scripts/validate-data.mjs examples/north-xinjiang/trip.json
+node scripts/build.mjs dist/north-xinjiang.html examples/north-xinjiang/trip.json
+```
+
+The source coordinates and exports use WGS84. The current package can use an online provider that needs display conversion, but the data package remains WGS84. Check road access, scenic area opening status, reservations, border permits, and weather before travel.

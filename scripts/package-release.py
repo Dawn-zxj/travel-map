@@ -41,6 +41,8 @@ def add_file(source: Path, target: str, required: bool = False) -> None:
 
 add_file(map_path, f"{project_id}.html", required=True)
 add_file(ROOT / "README.md", "README.md")
+add_file(ROOT / "README.en.md", "README.en.md")
+add_file(ROOT / "CHANGELOG.md", "CHANGELOG.md")
 license_doc = "图片来源与许可-北疆.md" if project_id == "north-xinjiang-loop" else "图片来源与许可.md"
 for source, target in [
     (ROOT / "LICENSE", "LICENSE"),
@@ -49,6 +51,9 @@ for source, target in [
     (ROOT / "docs" / "复刻西藏示例.md", "复刻西藏示例.md"),
     (ROOT / "docs" / license_doc, license_doc),
     (ROOT / "docs" / "architecture.md", "architecture.md"),
+    (ROOT / "docs" / "user-guide.en.md", "user-guide.en.md"),
+    (ROOT / "docs" / "data-format.en.md", "data-format.en.md"),
+    (ROOT / "docs" / "recreate-tibet-example.en.md", "recreate-tibet-example.en.md"),
     (ROOT / "docs" / "publication-checklist.md", "发布前检查.md"),
 ]:
     add_file(source, target)

@@ -1,5 +1,7 @@
 # 可扩展旅行地图
 
+[English README](README.en.md) · [英文使用指南](docs/user-guide.en.md) · [当前版本 v1.6.1](https://github.com/Dawn-zxj/travel-map/releases/tag/v1.6.1)
+
 [![Build map](https://github.com/Dawn-zxj/travel-map/actions/workflows/build.yml/badge.svg)](https://github.com/Dawn-zxj/travel-map/actions/workflows/build.yml)
 [![Latest release](https://img.shields.io/github/v/release/Dawn-zxj/travel-map?display_name=tag)](https://github.com/Dawn-zxj/travel-map/releases/latest)
 
@@ -110,6 +112,8 @@ my-trip/
 `routes.json` 可以为空数组。自选行程会根据地点和规划规则生成路线，在线时尝试调用公开 OSRM 服务匹配道路几何。
 
 更多字段说明和路线规则示例见 [数据格式](docs/数据格式.md)。
+
+英文用户可以从 [English README](README.en.md) 开始，数据字段和复刻步骤也提供了 [English data format](docs/data-format.en.md) 与 [English Tibet recreation guide](docs/recreate-tibet-example.en.md)。
 
 ## 常用命令
 

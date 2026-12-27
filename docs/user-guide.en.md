@@ -1,0 +1,55 @@
+# Travel Map User Guide
+
+## Open a map
+
+Run `pnpm build`, then open the generated file in `dist/`. A built file contains the page code, place data, route data, and packaged images.
+
+The Tibet and North Xinjiang examples include an embedded regional image. When online tiles fail or the browser is offline, the page can switch to this image for an area overview. New road geometry and online satellite or road tiles need a network connection.
+
+## Explore places
+
+Use the area tabs, category chips, priority filter, and search box to narrow the list. Select a card or a map pin to open its details. Nearby pins combine into a count marker while zoomed out. The clustering threshold is configured in the page code and does not remove place records.
+
+## Build an itinerary
+
+1. Click the plus button on a place card or in a place detail panel.
+2. Open **My itinerary**.
+3. Choose an arrival point and a final point when needed.
+4. Reorder places manually or click **Generate recommended route**.
+5. The planner groups nearby places into route nodes and keeps every selected place in the itinerary list.
+
+When online, each route leg is sent to the public OSRM service and drawn along available roads. If a leg cannot be matched, the map keeps a dashed straight-line fallback and preserves the route order.
+
+Places marked **Stay nearby** are scenic areas where an overnight stay can reduce backtracking. The note comes from the data package. It does not represent a hotel search, price, availability, or a reservation.
+
+## Hide a place
+
+Use the hide button on a card or in the place details. Hidden places are removed from the normal list and map view. Enable **Show hidden** to restore one. Hiding a place also removes it from the current itinerary if it was selected.
+
+## Edit and add places
+
+Enable edit mode to drag a pin or open the place editor. You can change the name, area, category, priority, coordinates, visit time, notes, image-related metadata, and overnight recommendation. Add a place by clicking **Add place**, then clicking the map.
+
+Coordinates entered in the editor are WGS84. A China-specific map provider can convert them at display time when the trip package sets `coordinateSystem` to `gcj02`.
+
+## Save and transfer work
+
+Edits are saved in the current browser profile. Use the JSON backup export before moving to another browser or computer. JSON import restores places, hidden state, itinerary selections, endpoints, and the generated route state.
+
+GeoJSON, KML, GPX, and CSV exports are useful for continuing work in another map or GIS tool. Keep the original JSON backup when you want to restore all application fields.
+
+## Offline limits
+
+The embedded regional image, place records, fixed reference routes, filters, editing, and exports work without a network. Online basemaps, new OSRM route requests, and external map search links require a network connection. The embedded image is intended for orientation and does not replace live navigation.
+
+## Create a new region
+
+Start with `examples/starter` for a new region. Copy `examples/tibet-2027` when you want the Tibet layout and interactions. The travel package controls the content through `trip.json`, `places.json`, `routes.json`, `images.json`, and `assets/`.
+
+Validate and build the package before sharing it.
+
+```sh
+node scripts/validate-data.mjs path/to/trip.json
+node scripts/build.mjs dist/my-trip.html path/to/trip.json
+```
+
