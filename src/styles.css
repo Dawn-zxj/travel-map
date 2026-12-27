@@ -347,7 +347,7 @@ a { color: var(--green); }
 .sidebar-toggle:hover { background: #fffdf7; transform: translateX(1px); }
 .workspace.sidebar-collapsed .sidebar-toggle { color: #174f5d; }
 .map-topbar {
-  position: absolute; right: 12px; top: 12px; z-index: 760;
+  position: absolute; right: 12px; top: 12px; z-index: 1200;
   display: flex; align-items: center; gap: 7px;
 }
 .segmented {
@@ -425,6 +425,7 @@ a { color: var(--green); }
 
 /* ── Leaflet controls and markers ─────────────────────── */
 .leaflet-container { font-family: var(--sans); }
+#map .leaflet-top.leaflet-left .leaflet-control-zoom { margin-left: 56px; }
 .leaflet-control-zoom { border: none !important; overflow: hidden; border-radius: 10px !important; box-shadow: 0 6px 18px rgba(19, 42, 34, 0.2) !important; }
 .leaflet-control-zoom a { width: 34px !important; height: 34px !important; line-height: 32px !important; background: #fffdf8 !important; color: #184b5a !important; border-bottom: 1px solid #e5decf !important; font-weight: 650 !important; }
 .leaflet-control-zoom a:hover { background: #f7f0e2 !important; }
@@ -493,7 +494,7 @@ a { color: var(--green); }
 }
 .leaflet-container a.leaflet-popup-close-button:hover { background: #e9e1d1; color: #173d30 !important; }
 .place-detail-panel {
-  position: absolute; right: 12px; top: 12px; bottom: 12px; z-index: 780;
+  position: absolute; right: 12px; top: 62px; bottom: 12px; z-index: 780;
   display: flex; flex-direction: column; width: min(390px, 34vw); min-width: 320px;
   border: 1px solid rgba(30, 55, 45, 0.14); border-radius: 16px;
   background: #fffdf8; box-shadow: 0 18px 46px rgba(17, 37, 28, 0.28);
@@ -761,6 +762,7 @@ dialog[open] { animation: dialogIn 0.18s ease-out; }
   .map-topbar { top: 9px; right: 9px; gap: 5px; }
   .segmented button { padding: 6px 10px; }
   .map-pill { padding: 7px 9px; }
+  #map .leaflet-top.leaflet-left .leaflet-control-zoom { margin-left: 10px; }
   .map-home { top: 78px; left: 9px; }
   .add-banner { top: 9px; max-width: calc(100% - 190px); white-space: normal; text-align: center; font-size: 11.5px; }
   .dialog-head { padding: 16px 17px 12px; }

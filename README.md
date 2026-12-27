@@ -1,9 +1,9 @@
 # 可扩展旅行地图
 
-[English README](README.en.md) · [英文使用指南](docs/user-guide.en.md) · [当前版本 v1.8.0](https://github.com/Dawn-zxj/travel-map/releases/tag/v1.8.0)
+[English README](README.en.md) · [英文使用指南](docs/user-guide.en.md) · [当前版本 v1.8.1](https://github.com/Dawn-zxj/travel-map/releases/tag/v1.8.1)
 
 [![Build map](https://github.com/Dawn-zxj/travel-map/actions/workflows/build.yml/badge.svg)](https://github.com/Dawn-zxj/travel-map/actions/workflows/build.yml)
-[![Latest release](https://img.shields.io/github/v/release/Dawn-zxj/travel-map?display_name=tag)](https://github.com/Dawn-zxj/travel-map/releases/latest)
+[![Latest release](https://img.shields.io/github/v/release/Dawn-zxj/travel-map.svg?label=Latest%20release)](https://github.com/Dawn-zxj/travel-map/releases/latest)
 
 ## 这份项目可以直接做什么
 
@@ -16,15 +16,7 @@
 - **继续扩展地区**：复制 starter 或西藏示例，用其他地区、起点、终点、日期和景点替换数据包。
 - **让 agent 按统一格式工作**：使用[景点调研与图片资源指引](docs/景点调研与图片资源指引.md)搜集地点和可再发布图片。
 
-想先体验，可以直接下载下面的完整西藏示例。
-
-<p>
-  <a href="https://github.com/Dawn-zxj/travel-map/releases/latest/download/tibet-trip-map-2027.html"><strong>打开西藏地图 HTML</strong></a>
-  ·
-  <a href="https://github.com/Dawn-zxj/travel-map/releases/latest/download/tibet-trip-map-2027.zip"><strong>下载西藏示例 ZIP</strong></a>
-  ·
-  <a href="https://github.com/Dawn-zxj/travel-map/releases/latest"><strong>查看全部版本</strong></a>
-</p>
+想先体验，可以直接查看下面的完整西藏示例。
 
 这个项目起于一个实际的旅行规划问题。准备去西藏时，我让 agent 调查地区、景点、交通和注意事项，得到的表格信息很丰富，却很难直观看出地点之间的空间关系，也不容易比较哪些景点应该保留、哪些可以放弃，更难把取舍结果安排成一条顺路的行程。
 

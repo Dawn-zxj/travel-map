@@ -3,7 +3,7 @@
 [中文说明](README.md) · [English user guide](docs/user-guide.en.md) · [Data format](docs/data-format.en.md)
 
 [![Build map](https://github.com/Dawn-zxj/travel-map/actions/workflows/build.yml/badge.svg)](https://github.com/Dawn-zxj/travel-map/actions/workflows/build.yml)
-[![Latest release](https://img.shields.io/github/v/release/Dawn-zxj/travel-map?display_name=tag)](https://github.com/Dawn-zxj/travel-map/releases/latest)
+[![Latest release](https://img.shields.io/github/v/release/Dawn-zxj/travel-map.svg?label=Latest%20release)](https://github.com/Dawn-zxj/travel-map/releases/latest)
 
 ## What you can do with it
 
@@ -16,11 +16,7 @@ The project turns an agent's place research, coordinates, images, and transport 
 - **Reuse the framework** for another region, start point, end point, date range, and place list by copying a data package.
 - **Give agents a consistent research workflow** with the [place research and image guide](docs/research-and-image-guide.en.md).
 
-Start with the complete Tibet example.
-
-- [Open the Tibet single file HTML](https://github.com/Dawn-zxj/travel-map/releases/latest/download/tibet-trip-map-2027.html)
-- [Download the Tibet example ZIP](https://github.com/Dawn-zxj/travel-map/releases/latest/download/tibet-trip-map-2027.zip)
-- [View all releases](https://github.com/Dawn-zxj/travel-map/releases/latest)
+Start with the complete Tibet example below.
 
 Travel planning often produces a long table of places, transport notes, and cautions. A table is hard to use when you need to compare locations, remove low priority stops, and turn the final choices into a practical route.
 

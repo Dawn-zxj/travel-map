@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.8.1
+
+- Fixed the desktop sidebar toggle overlapping Leaflet zoom controls.
+- Kept the map basemap controls visible when the desktop place detail panel is open.
+- Fixed the latest release badge URL and removed the duplicate quick Tibet download block from the READMEs.
+
 ## 1.8.0
 
 - Added a collapsible desktop sidebar so wide maps can use more horizontal space.
