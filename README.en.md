@@ -3,7 +3,7 @@
 [中文说明](README.md) · [English user guide](docs/user-guide.en.md) · [Data format](docs/data-format.en.md)
 
 [![Build map](https://github.com/Dawn-zxj/travel-map/actions/workflows/build.yml/badge.svg)](https://github.com/Dawn-zxj/travel-map/actions/workflows/build.yml)
-[![Latest release](https://img.shields.io/github/v/release/Dawn-zxj/travel-map.svg?label=Latest%20release)](https://github.com/Dawn-zxj/travel-map/releases/latest)
+[![Latest release](https://badgen.net/github/release/Dawn-zxj/travel-map?label=Latest%20release)](https://github.com/Dawn-zxj/travel-map/releases/latest)
 
 ## What you can do with it
 

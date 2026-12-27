@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.8.2
+
+- Switched the latest release badge to a working SVG endpoint.
+
 ## 1.8.1
 
 - Fixed the desktop sidebar toggle overlapping Leaflet zoom controls.

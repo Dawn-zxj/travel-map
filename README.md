@@ -1,9 +1,9 @@
 # 可扩展旅行地图
 
-[English README](README.en.md) · [英文使用指南](docs/user-guide.en.md) · [当前版本 v1.8.1](https://github.com/Dawn-zxj/travel-map/releases/tag/v1.8.1)
+[English README](README.en.md) · [英文使用指南](docs/user-guide.en.md) · [当前版本 v1.8.2](https://github.com/Dawn-zxj/travel-map/releases/tag/v1.8.2)
 
 [![Build map](https://github.com/Dawn-zxj/travel-map/actions/workflows/build.yml/badge.svg)](https://github.com/Dawn-zxj/travel-map/actions/workflows/build.yml)
-[![Latest release](https://img.shields.io/github/v/release/Dawn-zxj/travel-map.svg?label=Latest%20release)](https://github.com/Dawn-zxj/travel-map/releases/latest)
+[![Latest release](https://badgen.net/github/release/Dawn-zxj/travel-map?label=Latest%20release)](https://github.com/Dawn-zxj/travel-map/releases/latest)
 
 ## 这份项目可以直接做什么
 
