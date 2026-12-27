@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.8.0
+
+- Added a collapsible desktop sidebar so wide maps can use more horizontal space.
+- Moved desktop place details into a scrollable right-side panel while keeping the mobile bottom sheet.
+- Added reusable Chinese and English guides for place research, source verification, image licensing, and agent output templates.
+- Put the main feature overview and example download links near the top of both READMEs.
+- Included the new research guides in example release ZIP files.
+
 ## 1.7.0
 
 - Added day-based itinerary cards with start times, visit minutes, notes, distance, driving time, end times, and feasibility warnings.

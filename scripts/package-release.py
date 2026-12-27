@@ -54,6 +54,8 @@ for source, target in [
     (ROOT / "docs" / "user-guide.en.md", "user-guide.en.md"),
     (ROOT / "docs" / "data-format.en.md", "data-format.en.md"),
     (ROOT / "docs" / "recreate-tibet-example.en.md", "recreate-tibet-example.en.md"),
+    (ROOT / "docs" / "景点调研与图片资源指引.md", "景点调研与图片资源指引.md"),
+    (ROOT / "docs" / "research-and-image-guide.en.md", "research-and-image-guide.en.md"),
     (ROOT / "docs" / "publication-checklist.md", "发布前检查.md"),
 ]:
     add_file(source, target)

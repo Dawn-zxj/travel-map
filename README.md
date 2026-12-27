@@ -1,9 +1,30 @@
 # 可扩展旅行地图
 
-[English README](README.en.md) · [英文使用指南](docs/user-guide.en.md) · [当前版本 v1.7.0](https://github.com/Dawn-zxj/travel-map/releases/tag/v1.7.0)
+[English README](README.en.md) · [英文使用指南](docs/user-guide.en.md) · [当前版本 v1.8.0](https://github.com/Dawn-zxj/travel-map/releases/tag/v1.8.0)
 
 [![Build map](https://github.com/Dawn-zxj/travel-map/actions/workflows/build.yml/badge.svg)](https://github.com/Dawn-zxj/travel-map/actions/workflows/build.yml)
 [![Latest release](https://img.shields.io/github/v/release/Dawn-zxj/travel-map?display_name=tag)](https://github.com/Dawn-zxj/travel-map/releases/latest)
+
+## 这份项目可以直接做什么
+
+它把 agent 调查得到的景点、坐标、图片和交通资料变成一张可以筛选、取舍和排路线的旅行地图。
+
+- **找景点并比较**：按地区、类型、优先级和关键词筛选，点开右侧详情栏查看图片、看点、路线提示和来源。
+- **做选择**：加入想去的景点，隐藏暂时不考虑的景点，随时只显示当前行程。
+- **排每天的行程**：自动按天安排，编辑开始时间和停留时间，拖动地点跨天，检查每天是否超时。
+- **生成真实路线**：在线时沿公路绘制路线，附近景点可以合并计算，路线可按规划需要重复经过城市。
+- **继续扩展地区**：复制 starter 或西藏示例，用其他地区、起点、终点、日期和景点替换数据包。
+- **让 agent 按统一格式工作**：使用[景点调研与图片资源指引](docs/景点调研与图片资源指引.md)搜集地点和可再发布图片。
+
+想先体验，可以直接下载下面的完整西藏示例。
+
+<p>
+  <a href="https://github.com/Dawn-zxj/travel-map/releases/latest/download/tibet-trip-map-2027.html"><strong>打开西藏地图 HTML</strong></a>
+  ·
+  <a href="https://github.com/Dawn-zxj/travel-map/releases/latest/download/tibet-trip-map-2027.zip"><strong>下载西藏示例 ZIP</strong></a>
+  ·
+  <a href="https://github.com/Dawn-zxj/travel-map/releases/latest"><strong>查看全部版本</strong></a>
+</p>
 
 这个项目起于一个实际的旅行规划问题。准备去西藏时，我让 agent 调查地区、景点、交通和注意事项，得到的表格信息很丰富，却很难直观看出地点之间的空间关系，也不容易比较哪些景点应该保留、哪些可以放弃，更难把取舍结果安排成一条顺路的行程。
 
@@ -11,7 +32,7 @@
 
 项目本身采用配置驱动的结构。换成其他地区、其他出发地、日期和景点时，主要修改旅行数据包，页面交互和路线规划代码可以继续复用。它也适合让其他 agent 根据一份调查结果快速生成自己的旅行地图。
 
-## 先看西藏示例
+## 西藏示例
 
 西藏版本是一份完整、可直接尝试的示例，包含 66 个地点、路线数据、图片、图片来源和行程规划规则。
 
@@ -77,7 +98,7 @@ node scripts/build.mjs dist/my-trip.html trips/my-trip/trip.json
 
 ## 复刻西藏版的排版、UI 和交互
 
-如果希望让新的地区也拥有西藏示例的页面结构，可以直接复制 `examples/tibet-2027` 作为数据包，再替换其中的旅行内容。页面的侧栏、搜索框、地区和类型筛选、地点卡片、地图图钉、详情弹窗、我的行程、隐藏地点、路线面板、导入导出和帮助弹窗都由同一套 `src/template.html`、`src/styles.css` 和 `src/app.js` 提供。
+如果希望让新的地区也拥有西藏示例的页面结构，可以直接复制 `examples/tibet-2027` 作为数据包，再替换其中的旅行内容。页面的可收起侧栏、搜索框、地区和类型筛选、地点卡片、地图图钉、右侧详情栏、我的行程、隐藏地点、路线面板、导入导出和帮助弹窗都由同一套 `src/template.html`、`src/styles.css` 和 `src/app.js` 提供。
 
 复制数据包后，通常只需要修改下面几类内容：
 
@@ -113,7 +134,7 @@ my-trip/
 
 更多字段说明和路线规则示例见 [数据格式](docs/数据格式.md)。
 
-英文用户可以从 [English README](README.en.md) 开始，数据字段和复刻步骤也提供了 [English data format](docs/data-format.en.md) 与 [English Tibet recreation guide](docs/recreate-tibet-example.en.md)。
+英文用户可以从 [English README](README.en.md) 开始，数据字段、复刻步骤和 agent 调研流程也提供了 [English data format](docs/data-format.en.md)、[English Tibet recreation guide](docs/recreate-tibet-example.en.md) 与 [English research and image guide](docs/research-and-image-guide.en.md)。
 
 ## 常用命令
 
@@ -178,6 +199,8 @@ scripts/
 tests/                   回归测试
 docs/                    使用说明、架构、数据格式和图片许可
 ```
+
+调研新地区时，先看[景点调研与图片资源指引](docs/景点调研与图片资源指引.md)，再复制 `examples/starter` 或 `examples/tibet-2027`。
 
 ## 在线服务和许可
 

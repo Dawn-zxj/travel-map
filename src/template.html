@@ -48,7 +48,7 @@
       </div>
     </header>
 
-    <main class="workspace">
+    <main class="workspace" id="workspace">
       <aside class="sidebar" aria-label="地点筛选和列表">
         <div class="sidebar-top">
           <div class="search-wrap">
@@ -92,6 +92,8 @@
       <section class="map-wrap" id="mapSection" aria-label="互动旅行地图">
         <div id="map"></div>
 
+        <button id="btnSidebarToggle" class="sidebar-toggle" type="button" aria-expanded="true" aria-label="收起侧边栏" title="收起侧边栏">‹</button>
+
         <div class="map-topbar">
           <div class="segmented" role="group" aria-label="切换底图">
             <button id="btnArt" type="button" class="active" aria-pressed="true" title="内置区域地图，断网可用">离线</button>
@@ -113,6 +115,17 @@
           <div id="routeLegendRows"></div>
           <div class="legend-row" id="customLegend" hidden><span class="legend-line custom"></span><span id="customLegendLabel">我的自选路线</span></div>
         </div>
+
+        <aside id="placeDetailPanel" class="place-detail-panel" hidden aria-label="景点详细介绍">
+          <div class="place-detail-head">
+            <div>
+              <div class="eyebrow">PLACE DETAIL</div>
+              <h2 id="placeDetailTitle">景点详情</h2>
+            </div>
+            <button type="button" class="icon-btn" id="placeDetailClose" aria-label="关闭景点详情">×</button>
+          </div>
+          <div id="placeDetailContent" class="place-detail-content"></div>
+        </aside>
 
         <div id="toast" class="map-toast" role="status" aria-live="polite"></div>
       </section>

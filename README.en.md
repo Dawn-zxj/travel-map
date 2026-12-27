@@ -5,6 +5,23 @@
 [![Build map](https://github.com/Dawn-zxj/travel-map/actions/workflows/build.yml/badge.svg)](https://github.com/Dawn-zxj/travel-map/actions/workflows/build.yml)
 [![Latest release](https://img.shields.io/github/v/release/Dawn-zxj/travel-map?display_name=tag)](https://github.com/Dawn-zxj/travel-map/releases/latest)
 
+## What you can do with it
+
+The project turns an agent's place research, coordinates, images, and transport notes into a map that supports comparison and route planning.
+
+- **Research and compare places** by area, category, priority, or keyword, then read photos, notes, route hints, and sources in the right-side detail panel.
+- **Make choices** by adding places to the itinerary, hiding places you are not considering, and showing only the current trip.
+- **Plan each day** with automatic day assignment, editable start and visit times, cross-day drag and drop, and daily feasibility warnings.
+- **Generate road routes** through OSRM when online, group nearby places for calculation, and repeat city waypoints when the route needs to return before continuing.
+- **Reuse the framework** for another region, start point, end point, date range, and place list by copying a data package.
+- **Give agents a consistent research workflow** with the [place research and image guide](docs/research-and-image-guide.en.md).
+
+Start with the complete Tibet example.
+
+- [Open the Tibet single file HTML](https://github.com/Dawn-zxj/travel-map/releases/latest/download/tibet-trip-map-2027.html)
+- [Download the Tibet example ZIP](https://github.com/Dawn-zxj/travel-map/releases/latest/download/tibet-trip-map-2027.zip)
+- [View all releases](https://github.com/Dawn-zxj/travel-map/releases/latest)
+
 Travel planning often produces a long table of places, transport notes, and cautions. A table is hard to use when you need to compare locations, remove low priority stops, and turn the final choices into a practical route.
 
 This project turns research results into an interactive map. You can filter places by area and category, select the places you want to visit, hide places you are not considering, choose the start and end points, and generate a road route when online.
@@ -61,7 +78,7 @@ The result is a self-contained HTML file. The page code, Leaflet libraries, plac
 
 ## Keep the Tibet layout and interactions
 
-Copy `examples/tibet-2027` when you want the same sidebar, filters, map controls, place cards, popups, itinerary panel, hidden-place workflow, import and export tools, and help dialog.
+Copy `examples/tibet-2027` when you want the same collapsible sidebar, filters, map controls, place cards, right-side detail panel, itinerary panel, hidden-place workflow, import and export tools, and help dialog.
 
 Replace the data in these files.
 
@@ -120,6 +137,7 @@ node scripts/build.mjs dist/other-trip.html path/to/trip.json
 - [English user guide](docs/user-guide.en.md)
 - [English data format](docs/data-format.en.md)
 - [English guide to recreating the Tibet layout](docs/recreate-tibet-example.en.md)
+- [Place research and image guide](docs/research-and-image-guide.en.md)
 - [Architecture](docs/architecture.md)
 - [Chinese user guide](docs/使用说明.md)
 - [Chinese data format](docs/数据格式.md)
@@ -128,7 +146,7 @@ node scripts/build.mjs dist/other-trip.html path/to/trip.json
 
 Releases follow semantic versioning. Patch releases such as `1.6.1` contain documentation updates, data corrections, UI refinements, and backward-compatible fixes. A new minor version is used for a backward-compatible feature that needs a new capability description. A major version is reserved for breaking changes.
 
-The current release is [v1.7.0](https://github.com/Dawn-zxj/travel-map/releases/tag/v1.7.0). See [CHANGELOG.md](CHANGELOG.md) for release notes.
+The current release is [v1.8.0](https://github.com/Dawn-zxj/travel-map/releases/tag/v1.8.0). See [CHANGELOG.md](CHANGELOG.md) for release notes.
 
 ## Services and licenses
 

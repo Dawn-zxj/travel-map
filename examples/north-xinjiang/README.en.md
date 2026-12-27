@@ -9,6 +9,7 @@ This package uses the travel-map interactions and route planner for a large Nort
 - Embedded WebP images with source and license records.
 - A real regional offline terrain image.
 - Editable itineraries with place filtering, route ordering, OSRM road matching, offline fallback, and JSON, GeoJSON, KML, GPX, and CSV export.
+- A collapsible sidebar, right-side desktop place details, day-based itinerary checks, and configurable geocoding search.
 
 Build the package from the repository root.
 
@@ -18,3 +19,5 @@ node scripts/build.mjs dist/north-xinjiang.html examples/north-xinjiang/trip.jso
 ```
 
 The source coordinates and exports use WGS84. The current package can use an online provider that needs display conversion, but the data package remains WGS84. Check road access, scenic area opening status, reservations, border permits, and weather before travel.
+
+Use the [place research and image guide](../../docs/research-and-image-guide.en.md) when adding another region or collecting new image resources.

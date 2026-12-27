@@ -18,6 +18,8 @@ This package shows how research about a region, its scenic places, images, route
 
 The package stores place and export coordinates in WGS84. AMap and GCJ-02 are used only for the Tibet display layer. For an international region, start from `examples/starter` and use WGS84 with a suitable map provider.
 
+The page has a collapsible sidebar and opens desktop place details in a right-side panel. Phones use the bottom sheet. The itinerary panel supports day planning, feasibility warnings, cross-day drag and drop, overnight hints, and day-colored routes. Configure `map.geocoder` in `trip.json` to search and add a place from the editor.
+
 The offline map, place data, fixed routes, filters, editing, and embedded images work without a network. Online basemaps and newly generated road geometry need a network connection.
 
 Build from the repository root.
@@ -27,3 +29,4 @@ pnpm build:tibet
 ```
 
 See [Recreate the Tibet example](../../docs/recreate-tibet-example.en.md) when adapting this package to another region.
+For agent research and image sourcing, use the [place research and image guide](../../docs/research-and-image-guide.en.md).

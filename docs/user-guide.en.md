@@ -8,7 +8,7 @@ The Tibet and North Xinjiang examples include an embedded regional image. When o
 
 ## Explore places
 
-Use the area tabs, category chips, priority filter, and search box to narrow the list. Select a card or a map pin to open its details. Nearby pins combine into a count marker while zoomed out. The clustering threshold is configured in the page code and does not remove place records.
+Use the area tabs, category chips, priority filter, and search box to narrow the list. Select a card or a map pin to open its details. On desktop, the detail surface opens on the right side of the map. On a phone, it uses the bottom sheet. The top-left map button collapses the sidebar on a wide screen. Nearby pins combine into a count marker while zoomed out. The clustering threshold is configured in the page code and does not remove place records.
 
 ## Build an itinerary
 
@@ -35,6 +35,8 @@ Enable edit mode to drag a pin or open the place editor. You can change the name
 Coordinates entered in the editor are WGS84. A China-specific map provider can convert them at display time when the trip package sets `coordinateSystem` to `gcj02`.
 
 The editor's **Search place coordinates** box uses `map.geocoder`. Search results can fill the form or create a place immediately. The saved place records the provider, search query, and timestamp. Search is unavailable offline and depends on the configured provider's CORS and usage policy.
+
+Use the [place research and image guide](research-and-image-guide.en.md) when an agent is collecting a new region. It defines the place fields, source checks, image licensing records, local image layout, and a reusable task prompt.
 
 ## Save and transfer work
 

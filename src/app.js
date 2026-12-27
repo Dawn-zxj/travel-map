@@ -60,7 +60,8 @@
     editMode: false,
     addMode: false,
     showRoutes: true,
-    base: 'art'
+    base: 'art',
+    sidebarCollapsed: false
   };
   let state = {
     places: [],
@@ -734,6 +735,10 @@
 
   function renderAll(options = {}) {
     const visible = getVisiblePlaces();
+    if (dom.placeDetailPanel && !dom.placeDetailPanel.hidden) {
+      const activePlace = placeById(dom.placeDetailPanel.dataset.placeId);
+      if (!activePlace || activePlace.hidden || !visible.some((place) => place.id === activePlace.id)) closePlaceDetail();
+    }
     const hiddenCount = state.places.filter((p) => p.hidden).length;
     dom.headerCount.textContent = String(state.places.length);
     dom.topOnly.checked = ui.topOnly;
@@ -880,17 +885,10 @@
         opacity: 1,
         className: 'trip-tooltip'
       });
-      if (!isMobile()) {
-        marker.bindPopup(popupHtml(p), {
-          className: 'trip-popup',
-          maxWidth: 345,
-          minWidth: 265,
-          autoPanPadding: [28, 38],
-          closeButton: true
-        });
-      }
       marker.on('click', () => {
-        if (isMobile() && !ui.addMode) showSheet(p.id);
+        if (ui.addMode) return;
+        if (isMobile()) showSheet(p.id);
+        else openPlaceDetail(p.id);
       });
       marker.on('dragend', () => {
         const ll = marker.getLatLng();
@@ -898,7 +896,9 @@
         p.lat = round6(wgsLat);
         p.lng = round6(wgsLng);
         saveState();
-        marker.setPopupContent(popupHtml(p));
+        if (dom.placeDetailPanel && !dom.placeDetailPanel.hidden && dom.placeDetailPanel.dataset.placeId === p.id) {
+          openPlaceDetail(p.id);
+        }
         if (state.routeGenerated) {
           rebuildRoutePlan(true);
           customRouteRequestId += 1;
@@ -1687,45 +1687,14 @@
     const marker = markerMap.get(id);
     if (!marker) return;
     const latlng = marker.getLatLng();
-    const usingArtBase = ui.base === 'art';
-    const targetZoom = Math.max(map.getZoom(), usingArtBase ? 8.75 : 14);
+    const targetZoom = Math.max(map.getZoom(), ui.base === 'art' ? 8.75 : 14);
     if (isMobile()) {
       map.setView(latlng, targetZoom, { animate: true, duration: 0.45 });
       showSheet(id);
       return;
     }
-    // The built-in terrain painting is intentionally regional-scale. Keep it
-    // visible while opening the place details so the downloaded map remains
-    // useful without relying on the online road tiles.
-    if (usingArtBase) {
-      map.closePopup();
-      map.setView(latlng, targetZoom, { animate: true, duration: 0.45 });
-      window.setTimeout(() => {
-        const latest = placeById(id);
-        if (!latest || latest.hidden || ui.base !== 'art') return;
-        L.popup({
-          className: 'trip-popup',
-          maxWidth: 345,
-          minWidth: 265,
-          autoPanPadding: [28, 38],
-          closeButton: true
-        }).setLatLng(latlng).setContent(popupHtml(latest)).openOn(map);
-      }, 540);
-      return;
-    }
-    let opened = false;
-    const openPopup = () => {
-      if (opened) return;
-      opened = true;
-      // Let MarkerCluster finish swapping clusters for individual markers.
-      setTimeout(() => {
-        if (markerMap.get(id) === marker) marker.openPopup();
-      }, 180);
-    };
-    map.once('moveend', openPopup);
     map.setView(latlng, targetZoom, { animate: true, duration: 0.45 });
-    // Covers the case where the view did not actually change (so no moveend).
-    setTimeout(openPopup, 950);
+    openPlaceDetail(id);
   }
 
   function showSheet(id) {
@@ -1741,6 +1710,41 @@
     if (!dom.mobileSheet) return;
     dom.mobileSheet.hidden = true;
     dom.sheetBackdrop.hidden = true;
+  }
+
+  function openPlaceDetail(id) {
+    const place = placeById(id);
+    if (!place || isMobile() || !dom.placeDetailPanel) return;
+    map.closePopup();
+    dom.placeDetailPanel.dataset.placeId = place.id;
+    dom.placeDetailPanel.setAttribute('aria-label', `${place.name}详细介绍`);
+    dom.placeDetailTitle.textContent = place.name;
+    dom.placeDetailContent.innerHTML = popupHtml(place);
+    dom.placeDetailPanel.hidden = false;
+    // Keep the legacy popup class names on the desktop detail surface so
+    // shared content styles and integrations continue to work.
+    dom.placeDetailPanel.classList.add('leaflet-popup');
+    dom.placeDetailContent.classList.add('leaflet-popup-content');
+  }
+
+  function closePlaceDetail() {
+    if (!dom.placeDetailPanel) return;
+    dom.placeDetailPanel.hidden = true;
+    dom.placeDetailPanel.removeAttribute('data-place-id');
+    dom.placeDetailPanel.classList.remove('leaflet-popup');
+    dom.placeDetailContent.classList.remove('leaflet-popup-content');
+    dom.placeDetailContent.innerHTML = '';
+  }
+
+  function setSidebarCollapsed(collapsed) {
+    if (isMobile()) return;
+    ui.sidebarCollapsed = Boolean(collapsed);
+    dom.workspace.classList.toggle('sidebar-collapsed', ui.sidebarCollapsed);
+    dom.btnSidebarToggle.textContent = ui.sidebarCollapsed ? '›' : '‹';
+    dom.btnSidebarToggle.setAttribute('aria-expanded', String(!ui.sidebarCollapsed));
+    dom.btnSidebarToggle.setAttribute('aria-label', ui.sidebarCollapsed ? '展开侧边栏' : '收起侧边栏');
+    dom.btnSidebarToggle.title = ui.sidebarCollapsed ? '展开侧边栏' : '收起侧边栏';
+    window.setTimeout(() => map.invalidateSize({ pan: false }), 240);
   }
 
   function toast(message, type = 'info') {
@@ -2619,6 +2623,7 @@ ${wpts}
     dom.btnAdd.addEventListener('click', enterAddMode);
     dom.btnCancelAdd.addEventListener('click', exitAddMode);
     dom.btnEditMode.addEventListener('click', () => setEditMode(!ui.editMode));
+    dom.btnSidebarToggle.addEventListener('click', () => setSidebarCollapsed(!ui.sidebarCollapsed));
     dom.btnHome.addEventListener('click', fitVisible);
     dom.btnArt.addEventListener('click', () => setBase('art'));
     dom.btnRoad.addEventListener('click', () => setBase('road'));
@@ -2662,6 +2667,7 @@ ${wpts}
     });
     dom.sheetClose.addEventListener('click', closeSheet);
     dom.sheetBackdrop.addEventListener('click', closeSheet);
+    dom.placeDetailClose.addEventListener('click', closePlaceDetail);
     if (typeof mobileQuery.addEventListener === 'function') {
       mobileQuery.addEventListener('change', () => {
         closeSheet();
@@ -2803,6 +2809,7 @@ ${wpts}
       if (event.key === 'Escape' && !document.querySelector('dialog[open]')) {
         if (ui.addMode) exitAddMode();
         map.closePopup();
+        closePlaceDetail();
         if (!dom.mobileSheet.hidden) closeSheet();
       }
     });
@@ -2810,15 +2817,15 @@ ${wpts}
 
   function init() {
     const ids = [
-      'map', 'searchInput', 'clearSearch', 'btnAdd', 'btnEditMode', 'editHint', 'areaTabs', 'categoryChips',
+      'map', 'workspace', 'searchInput', 'clearSearch', 'btnAdd', 'btnEditMode', 'editHint', 'areaTabs', 'categoryChips',
       'clearFilters', 'topOnly', 'selectedOnly', 'showHidden', 'hiddenCount', 'resultCount', 'placeList', 'saveStatus', 'btnReset', 'btnArt', 'btnRoad', 'btnSat',
-      'btnRoutes', 'btnHome', 'addBanner', 'btnCancelAdd', 'routeLegend', 'toast', 'btnImport', 'btnExport',
+      'btnRoutes', 'btnHome', 'btnSidebarToggle', 'addBanner', 'btnCancelAdd', 'routeLegend', 'toast', 'btnImport', 'btnExport',
       'btnHelp', 'headerCount', 'documentTitle', 'metaDescription', 'tripEyebrow', 'tripTitle', 'tripSubtitle', 'mapSection', 'itineraryHint', 'routeLegendRows', 'helpContent', 'helpTitle', 'headerCount', 'editDialog', 'editForm', 'editTitle', 'editClose', 'editEyebrow', 'editId',
       'fName', 'fArea', 'fCategory', 'fPriority', 'fLat', 'fLng', 'fStay', 'fRoute', 'fOvernight', 'fOvernightNote', 'fDesc', 'fWinter', 'fSource',
       'fGeoQuery', 'fGeoSearch', 'geocoderStatus', 'geocoderResults', 'fCoordinateSource', 'fGeocodedQuery', 'fGeocodedAt',
       'editError', 'editDelete', 'editCancel', 'exportDialog', 'exportClose', 'importDialog', 'importFile',
       'importMerge', 'importReplace', 'importSubmit', 'importCancel', 'importClose', 'importError',
-      'helpDialog', 'helpClose', 'helpStart', 'sheetBackdrop', 'mobileSheet', 'sheetClose', 'sheetContent',
+      'helpDialog', 'helpClose', 'helpStart', 'sheetBackdrop', 'mobileSheet', 'sheetClose', 'sheetContent', 'placeDetailPanel', 'placeDetailTitle', 'placeDetailContent', 'placeDetailClose',
       'tripBar', 'tripCount', 'tripBarHint', 'customLegend', 'customLegendLabel', 'itineraryDialog', 'itineraryClose',
       'itineraryEmpty', 'itineraryBrowse', 'itineraryMain', 'itineraryList', 'itineraryRouteLine',
       'itinerarySummary', 'itineraryClear', 'itineraryGenerate', 'tripStart', 'tripEnd'

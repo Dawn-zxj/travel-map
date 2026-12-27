@@ -24,7 +24,9 @@ node scripts/build.mjs dist/other-trip.html path/to/trip.json
 
 新增地点时只需在 places.json 增加记录，并按需在 images.json 增加图片。新增交通节点时把 category 设为 hub，它会自动进入起点和终点候选列表。适合过夜的景点用 `overnightRecommended` 和 `overnightNote` 标记，不需要额外创建住宿点。只用于路线中转且不想显示的地点可设置 `mapVisible: false`。需要改变路线顺序或合并方式时，在 trip.json 调整 planner，不需要修改 route-planner.js。`planner` 的每日参数驱动时间线和可行性检查，`map.geocoder` 驱动地点搜索。scripts/validate-data.mjs 可以在构建前检查引用和文件路径。
 
-应用状态继续保留 `itinerary` 字符串 ID 数组，同时保存可选的 `itineraryPlan` 详细记录。这样旧备份和现有数据包仍然可以读取，新功能只扩展本地状态和 JSON 备份结构。
+应用状态继续保留 `itinerary` 字符串 ID 数组，同时保存可选的 `itineraryPlan` 详细记录。这样旧备份和现有数据包仍然可以读取，新功能只扩展本地状态和 JSON 备份结构。桌面端景点详情使用地图内的右侧信息栏，移动端使用底部抽屉，两者共享 `popupHtml()` 的内容和操作按钮。侧边栏收起只改变页面布局，不改变地点筛选或状态。
+
+景点和图片资料的来源、字段和 agent 工作流程见 [景点调研与图片资源指引](景点调研与图片资源指引.md) 与 [Place Research and Image Resource Guide](research-and-image-guide.en.md)。
 
 ## 路线规划
 
