@@ -5,7 +5,7 @@
 - Added English README, user guide, data format guide, and Tibet recreation guide.
 - Added English notes for the starter, Tibet, and North Xinjiang example packages.
 - Documented semantic versioning for future releases.
-- Kept scenic overnight recommendations attached to places instead of maintaining separate lodging pins.
+- Added scenic overnight recommendations attached to places instead of maintaining separate lodging pins.
 - Published a new `v1.6.1` release without changing the existing data package format.
 
 ## 1.6.0
