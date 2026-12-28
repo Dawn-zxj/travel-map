@@ -1,12 +1,18 @@
-# Travel Map 3.0
+# Travel Map · Interactive Travel Map Framework
 
 [中文](README.md) · [User guide](docs/user-guide.en.md) · [Changelog](CHANGELOG.md) · [Latest release](https://github.com/Dawn-zxj/travel-map/releases/latest)
 
-Plan a trip on an editable map, then carry it in a single HTML file. Both examples include photos, regional maps and suggested routes. No account or installation is required. The interface and example content are in Chinese.
+**Travel Map is an open-source framework for building interactive travel maps for any destination.** Winter in Tibet and Northern Xinjiang are two examples built with the same framework.
+
+The framework handles map interactions, itinerary planning and budgeting. Configure your destination, add places and optionally include photos and suggested routes. You can then build a single HTML file that anyone can open, edit and share without changing the framework code.
+
+**[Build your own map](#build-your-own-map)** · [View the starter template](https://github.com/Dawn-zxj/travel-map/tree/master/examples/starter) · [Download example maps](#download-example-maps)
+
+## Download example maps
 
 ![Tibet itinerary with daily routes](docs/images/preview-route.png)
 
-## Open a map
+Both examples include photos, regional maps and suggested routes. The interface and example content are in Chinese.
 
 | Example | Standalone map | Map, guide and source data |
 | --- | --- | --- |
@@ -28,7 +34,7 @@ Driving uses road geometry when available. Dashed driving legs are estimates. Wa
 
 Edits live in this browser. File moves, storage limits and clearing site data can affect them. In Help, select **仅本地模式** to disable online lookups and map tiles. Shared HTML starts in this mode. Reduced sharing strips personal photos, stop notes, hotel names and costs. It retains coordinates, hidden places, place descriptions and lodging locations.
 
-## Build a new destination
+## Build your own map
 
 Download the [source](https://github.com/Dawn-zxj/travel-map/archive/refs/heads/master.zip). Use Node.js 20+ and pnpm 10 in the repository root.
 

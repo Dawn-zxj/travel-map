@@ -1,16 +1,20 @@
-# Travel Map · 旅行地图
+# Travel Map · 交互式旅行地图框架
 
 [English](README.en.md) · [使用说明](docs/使用说明.md) · [更新记录](CHANGELOG.md) · [最新版本](https://github.com/Dawn-zxj/travel-map/releases/latest)
 
 [![构建与测试](https://github.com/Dawn-zxj/travel-map/actions/workflows/build.yml/badge.svg)](https://github.com/Dawn-zxj/travel-map/actions/workflows/build.yml)
 
-一份能随身带走的旅行地图。选好想去的地方，排出每天的路线，把车次、住宿和花费放在一起。下载一个 HTML 文件就能用，无需安装或登录。
+**Travel Map 是一个开源框架，可以为任意目的地生成交互式旅行地图。** 西藏冬游和北疆大环线是用同一套框架制作的两个示例。
+
+框架负责地图交互、行程规划和预算管理。你只需配置目的地、填入地点数据，按需加入照片和推荐路线，就能生成一个可独立打开、编辑和分享的 HTML 文件，无需修改框架代码。
+
+**[制作自己的旅行地图](#制作自己的旅行地图)** · [查看最小模板](https://github.com/Dawn-zxj/travel-map/tree/master/examples/starter) · [下载示例地图](#下载示例地图)
+
+## 下载示例地图
 
 ![北疆大环线的深色旅行地图，左侧为地点卡片，右侧按颜色区分建议线路](docs/images/preview-dark.png)
 
-## 选一张地图开始
-
-| 地图 | 适合的旅程 | 直接打开 | 含资料和图片的压缩包 |
+| 示例地图 | 覆盖范围 | 直接打开 | 含资料和图片的压缩包 |
 | --- | --- | --- | --- |
 | 西藏冬游 | 66 个地点，拉萨、林芝、日喀则等 | [西藏 HTML](https://github.com/Dawn-zxj/travel-map/releases/latest/download/tibet-trip-map-2027.html) | [西藏 ZIP](https://github.com/Dawn-zxj/travel-map/releases/latest/download/tibet-trip-map-2027.zip) |
 | 北疆大环线 | 40 个地点，阿勒泰、伊犁、独库公路等 | [北疆 HTML](https://github.com/Dawn-zxj/travel-map/releases/latest/download/north-xinjiang.html) | [北疆 ZIP](https://github.com/Dawn-zxj/travel-map/releases/latest/download/north-xinjiang.zip) |
@@ -42,7 +46,7 @@
 
 **数据保存在当前浏览器。** 清理浏览器数据或超出存储空间都可能丢失修改。完整分享会带上隐藏地点、自传照片、站点备注和费用。勾选精简选项仍会包含全部地点、坐标、住宿位置和地点描述。[查看隐私与备份说明](docs/使用说明.md)
 
-## 制作自己的目的地
+## 制作自己的旅行地图
 
 从 [源码](https://github.com/Dawn-zxj/travel-map/archive/refs/heads/master.zip) 开始。在仓库根目录使用 Node.js 20+ 和 pnpm 10，执行以下命令。
 
