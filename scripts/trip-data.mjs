@@ -124,6 +124,16 @@ export function validateTripPackage(pkg) {
     ensure(typeof place.area === 'string' && place.area.trim(), `${label}.area 必须是非空字符串`);
     ensure(Number.isFinite(Number(place.lat)) && Number(place.lat) >= -90 && Number(place.lat) <= 90, `${label}.lat 必须在 -90 到 90 之间`);
     ensure(Number.isFinite(Number(place.lng)) && Number(place.lng) >= -180 && Number(place.lng) <= 180, `${label}.lng 必须在 -180 到 180 之间`);
+    for (const field of ['stayMin', 'stayMax', 'recommendedStay']) {
+      if (place[field] !== undefined) ensure(Number.isFinite(place[field]) && place[field] >= 15 && place[field] <= 1440,
+        `${label}.${field} 应为 15 到 1440 分钟`);
+    }
+    if (place.stayMin && place.stayMax) ensure(place.stayMin <= place.stayMax, `${label} 的停留范围无效`);
+    if (place.hours !== undefined) ensure(typeof place.hours === 'string' && place.hours.length <= 180, `${label}.hours 应为 180 字内的文本`);
+    for (const field of ['hoursUrl', 'statusUrl']) {
+      if (!place[field]) continue;
+      ensure(URL.canParse(place[field]) && new URL(place[field]).protocol === 'https:', `${label}.${field} 需要有效的 HTTPS 链接`);
+    }
     placeIds.add(place.id);
   });
 

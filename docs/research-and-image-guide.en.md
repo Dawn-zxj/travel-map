@@ -122,3 +122,7 @@ node scripts/build.mjs dist/my-trip.html path/to/trip.json
 ```
 
 Open the generated HTML and check the place count, image credits, source links, filters, right detail panel, day itinerary, and offline map. Keep image licenses and data sources in the package documentation so another agent can update it safely.
+
+## Opening information and user photos
+
+Prefer the operator’s announcement and record its effective dates. Use `hoursUrl` for the notice and `hours` for a dated summary. Test stale or missing feed timestamps before publishing. Community records are a secondary reference. Personal photos are stored in the local backup. Get permission before redistributing photos or an HTML snapshot.

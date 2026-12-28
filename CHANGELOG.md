@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.0.0
+
+- Added light and dark themes, per-stop transportation, manual travel times, order pins, lodging waypoints and return-only days.
+- Added group budgets, photo compression, optional weather and opening information, local-only mode and reduced HTML sharing.
+- Split the application into focused modules. Added validation, mobile, privacy, scheduling and backup regression checks.
+- Retained older JSON imports. Back up each plan before switching files. Community hours and approximate legs require independent verification.
+- Aligned ZIP paths with documentation and excluded unrelated local exports.
+
 ## 2.0.0
 
 - Added Explore, Plan and Preview views, a resizable mobile drawer, localized map labels and a redesigned travel atlas palette.

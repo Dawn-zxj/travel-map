@@ -27,6 +27,8 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: Build and validate example
         run: pnpm release:zip && pnpm release:north-xinjiang
+      - name: Test both examples before publishing
+        run: node tests/v2.test.mjs && node tests/v3.test.mjs
       - name: Name the standalone HTML asset
         run: |
           cp dist/index.html release/tibet-trip-map-2027.html

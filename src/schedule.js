@@ -22,61 +22,93 @@
       Number(place?.recommendedStay) || (min + max) / 2, 15, 1440);
   }
 
-  function calculate({ entries, path, visits, estimate, start, limit, days, assign, clock, minutes }) {
-    const daily = new Map();
-    const legs = [];
-    const plan = [];
+  // Input is split at actual visits, so a repeated hub never counts as a second visit.
+  function calculate({ entries, journeys, returning, start, limit, days, assign, clock, minutes }) {
+    const daily = new Map(), legs = [], plan = [];
+    const timeLabel = n => (n >= 1439.5 ? `+${Math.floor(Math.round(n) / 1440)}天 ` : '') + clock(n);
+    const rowFor = day => {
+      if (!daily.has(day)) daily.set(day, {
+        day, finish: start, travelMin: 0, distanceKm: 0, stayMin: 0, waitingMin: 0,
+        count: 0, conflict: false, availableMin: limit, startTime: clock(start), cost: 0
+      });
+      return daily.get(day);
+    };
+    function travel(row, batch) {
+      for (const leg of batch) {
+        row.distanceKm += leg.distanceKm;
+        row.finish += leg.durationMin;
+        row.travelMin += leg.durationMin;
+        legs.push({ ...leg, day: row.day });
+      }
+    }
+    const duration = batch => batch.reduce((sum, leg) => sum + leg.durationMin, 0);
     let day = 1;
-    let firstLeg = 1;
+    const nextFixed = new Array(entries.length);
+    for (let i = entries.length - 2; i >= 0; i--) {
+      nextFixed[i] = entries[i + 1].fixedDay ? entries[i + 1] : nextFixed[i + 1];
+    }
     for (const [i, original] of entries.entries()) {
       const entry = { ...original };
+      const { incoming, overnight } = journeys[i];
       const last = i === entries.length - 1;
-      let incoming = 0, returning = 0, distance = 0;
-      const end = last ? path.length - 1 : visits[i];
-      const batch = [];
-      for (; firstLeg <= end; firstLeg++) {
-        const from = path[firstLeg - 1], to = path[firstLeg];
-        const segment = estimate(from, to);
-        batch.push({ from, to, ...segment });
-        if (firstLeg <= visits[i]) incoming += segment.durationMin;
-        else returning += segment.durationMin;
-        distance += segment.distanceKm;
-      }
-      const required = incoming + entry.stayMin + returning;
+      const rest = !!entries[i - 1]?.sleep;
       if (!assign || entry.fixedDay) day = Math.max(day, entry.day);
-      else if (daily.has(day) && day < days && daily.get(day).finish - start + required > limit) {
-        const nextLock = entries.slice(i + 1).find(e => e.fixedDay);
-        if (!nextLock || day < nextLock.day) day++;
+      else if (daily.has(day)) {
+        const arrival = daily.get(day).finish + duration(incoming);
+        const scheduled = entry.locked ? minutes(entry.startTime) : arrival;
+        const finish = Math.max(arrival, scheduled) + entry.stayMin + duration(overnight)
+          + (last && !entry.sleep ? duration(returning) : 0);
+        const nextLock = nextFixed[i];
+        if ((rest || finish > start + limit || scheduled < Math.round(arrival)) &&
+            day < days && (!nextLock || day < nextLock.day)) day++;
       }
-      const row = daily.get(day) || { day, finish: start, travelMin: 0, distanceKm: 0,
-        stayMin: 0, count: 0, conflict: false, availableMin: limit, startTime: clock(start) };
+      // An explicit overnight starts the next visit on a new day, or flags a locked conflict.
+      if (rest && plan.at(-1).day >= day && !entry.fixedDay && day < days) {
+        const lock = nextFixed[i];
+        if (!lock || day < lock.day) day++;
+      }
+      const row = rowFor(day);
+      if (rest && plan.at(-1).day >= day) row.conflict = true;
       entry.day = day;
       entry.order = row.count++;
-      const arrival = row.finish + incoming;
+      travel(row, incoming);
+      const arrival = row.finish;
       const desired = entry.locked ? minutes(entry.startTime) : arrival;
-      if (entry.locked && desired < Math.round(arrival)) row.conflict = true;
+      entry.conflict = entry.locked && desired < Math.round(arrival);
+      if (entry.conflict) row.conflict = true;
       if (!entry.locked) entry.startTime = clock(arrival);
-      row.finish = Math.max(arrival, desired) + entry.stayMin + returning;
-      row.travelMin += incoming + returning;
-      row.distanceKm += distance;
+      entry.arrival = timeLabel(arrival);
+      entry.startOffset = Math.floor(Math.round(Math.max(desired, arrival)) / 1440);
+      entry.incomingMin = Math.round(duration(incoming));
+      row.waitingMin += Math.max(0, desired - arrival);
+      row.finish = Math.max(arrival, desired) + entry.stayMin;
       row.stayMin += entry.stayMin;
-      row.totalMin = Math.round(row.finish - start);
-      row.endTime = (row.finish >= 1439.5 ? `+${Math.floor(Math.round(row.finish) / 1440)}天 ` : '') + clock(row.finish);
-      row.over = row.totalMin > limit || row.conflict || row.finish >= 1439.5;
-      daily.set(day, row);
+      travel(row, overnight);
+      row.cost += entry.cost + entry.fare + (entry.sleep ? entry.room : 0);
       plan.push(entry);
-      for (const leg of batch) legs.push({ ...leg, day });
     }
-    // Round cumulative distance so that displayed days add up to the headline.
-    let distance = 0, travel = 0;
+    if (returning.length) {
+      if (plan.at(-1)?.sleep) day++;
+      const row = rowFor(day);
+      travel(row, returning);
+      row.returnTrip = true;
+    }
+    let distance = 0, total = 0;
+    let previousFinish = -Infinity;
     for (const row of daily.values()) {
-      const prev = Math.round(distance), before = Math.round(travel);
+      if (previousFinish > (row.day - 1) * 1440 + start) row.conflict = true;
+      previousFinish = Math.max(previousFinish, (row.day - 1) * 1440 + row.finish);
+      const prev = Math.round(distance), before = Math.round(total);
       distance += row.distanceKm;
-      travel += row.travelMin;
+      total += row.travelMin;
       row.distanceKm = Math.round(distance) - prev;
-      row.travelMin = Math.round(travel) - before;
+      row.travelMin = Math.round(total) - before;
+      row.totalMin = Math.round(row.finish - start);
+      row.endTime = timeLabel(row.finish);
+      row.outOfRange = row.day > days;
+      row.over = row.outOfRange || row.totalMin > limit || row.conflict || row.finish >= 1439.5;
     }
-    return { plan, daily, legs, km: Math.round(distance), minutes: Math.round(travel) };
+    return { plan, daily, legs, km: Math.round(distance), minutes: Math.round(total) };
   }
   window.TravelSchedule = { calculate, dwell };
 })();

@@ -27,6 +27,7 @@
   function restoreEdit(delta) {
     const saved = history.move(delta);
     if (!saved) return;
+    saved.settings.offline = state.settings.offline;
     Object.assign(state, saved);
     customRouteRequestId++;
     closePlaceDetail();
@@ -43,7 +44,7 @@
   }
 
   function settingsFrom(raw = {}) {
-    const result = {};
+    const result = journeySettings(raw);
     if (!raw || typeof raw !== 'object') return result;
     if (/^\d{4}-\d{2}-\d{2}$/.test(raw.date) && Number.isFinite(Date.parse(raw.date))) result.date = raw.date;
     if (raw.days > 0) result.days = Math.min(365, Math.max(1, Math.round(raw.days)));
@@ -81,7 +82,7 @@
       renderSettings();
       return toast('请先调整或解锁超出范围的日期');
     }
-    state.settings = settingsFrom({ days, pace, date: $('startDate').value, start: $('dayStart').value,
+    state.settings = settingsFrom({ ...state.settings, days, pace, date: $('startDate').value, start: $('dayStart').value,
       limit: (presets[pace] || Number($('hours').value) || 10) * 60 });
     if (event.target === $('pace')) {
       for (const entry of state.itineraryPlan) {
@@ -96,7 +97,13 @@
 
   function exportMap() {
     const keys = new Set(timeline.legs.map(leg => roadSegmentKey(leg.from, leg.to)));
-    const data = { key: newId('shared'), state: { ...state, dataVersion: DATA_VERSION },
+    const shared = { ...state, settings: { ...state.settings, offline: true }, dataVersion: DATA_VERSION };
+    if ($('lightShare').checked) {
+      shared.places = state.places.map(p => ({ ...p, photo: '' }));
+      shared.itineraryPlan = state.itineraryPlan.map(e => ({ ...e, hotel: '', note: '', fare: 0, room: 0, cost: 0 }));
+      Object.assign(shared.settings, { budget: 0, extras: 0, returnFare: 0 });
+    }
+    const data = { key: newId('shared'), state: shared,
       roads: [...customRoadSegments].filter(([key]) => keys.has(key)) };
     const html = originalHtml.replace(/(<script id="tripSnapshot" type="application\/json">)[\s\S]*?(<\/script>)/,
       (_, open, close) => open + JSON.stringify(data).replace(/</g, '\\u003c') + close);
@@ -109,12 +116,12 @@
       dom.exportDialog.close();
       return toast('请先选择行程地点');
     }
-    $('printPlan').innerHTML = `<h1>${esc(TRIP.title)}</h1><p>${esc(placeById(state.tripStart)?.name || '自由出发')} → ${esc(placeById(state.tripEnd)?.name || '自由结束')} · 约 ${timeline.km} km</p>` +
+    $('printPlan').innerHTML = `<h1>${esc(TRIP.title)}</h1><p>${esc(placeById(state.tripStart)?.name || '自由出发')} → ${esc(placeById(state.tripEnd)?.name || '自由结束')} · 约 ${timeline.km} km · 全程 ${money(timeline.budget.total)} · 人均 ${money(timeline.budget.perPerson)} · 其他 ${money(state.settings.extras)}</p>` +
       [...planEntriesByDay()].map(([day, entries]) => {
         const m = dayMetrics(day);
         return `<section><h2>第 ${day} 天　${dateFor(day)}　${m.startTime}–${m.endTime}</h2>
-          <p>${m.distanceKm} km · 驾驶约 ${formatDuration(m.travelMin)} ${m.over ? ' · 请复核时间安排' : ''}</p>
-          ${entries.map(e => `<p>${e.startTime}　<b>${esc(placeById(e.placeId).name)}</b>　${formatDuration(e.stayMin)}　${esc(e.note)}</p>`).join('')}</section>`;
+          <p>${m.distanceKm} km · 在途约 ${formatDuration(m.travelMin)} · ${money(m.cost)}${m.returnTrip ? " · 返程" + modeNames[state.settings.returnMode] : ""} ${m.over ? ' · 请复核时间安排' : ''}</p>
+          ${entries.map(e => `<p>${modeNames[e.transportFromPrevious]} ${formatDuration(e.incomingMin)} → ${e.startOffset ? "+" + e.startOffset + "天 " : ""}${e.startTime}${e.conflict ? "（预计 " + e.arrival + " 到）" : ""}　<b>${esc(placeById(e.placeId).name)}</b>　${formatDuration(e.stayMin)}　${esc(e.note)} ${e.sleep ? " · 宿 " + esc(e.hotel || placeById(e.hotelId)?.name || "附近") : ""}</p>`).join('')}</section>`;
       }).join('') + '<p>未匹配的路段按直线估算，出行前请复核交通和开放时间。</p>';
     dom.exportDialog.close();
     window.print();
@@ -147,7 +154,7 @@
   function saveVariant() {
     if (!state.itinerary.length) return;
     const name = $('variantName').value.trim() || '方案 ' + (variants.length + 1);
-    const stats = `${state.itinerary.length} 站 · ${timeline.daily.size} 天有安排 · ${timeline.km} km · 驾车 ${formatDuration(timeline.minutes)} · ${[...timeline.daily.values()].filter(d => d.over).length} 天需复核`;
+    const stats = `${state.itinerary.length} 站 · ${timeline.daily.size} 天有安排 · ${timeline.km} km · 在途 ${formatDuration(timeline.minutes)} · ${money(timeline.budget.total)} · ${[...timeline.daily.values()].filter(d => d.over).length} 天需复核`;
     const variant = JSON.parse(JSON.stringify({ name, stats, plan: state.itineraryPlan,
       start: state.tripStart, end: state.tripEnd, settings: state.settings, generated: state.routeGenerated }));
     writeVariants([...variants, variant]);
@@ -168,7 +175,7 @@
     state.itineraryPlan = plan;
     state.tripStart = variant.start;
     state.tripEnd = variant.end;
-    state.settings = settingsFrom(variant.settings);
+    state.settings = settingsFrom({ ...variant.settings, offline: state.settings.offline });
     state.routeGenerated = variant.generated;
     dayFocus = 0;
     customRouteRequestId++;
@@ -196,8 +203,8 @@
     renderDayTabs([...timeline.daily.keys()]);
     renderCustomRoute();
     const points = customDisplaySegments().flatMap(l => [l.from, l.to]);
-    if (points.length) fitPlaces(points, {includeRoads: true});
-    else fitPlaces(state.itinerary.map(placeById));
+    if (points.length) fitPlaces(points, {includeRoads: true, maxZoom: ui.base === 'art' ? 9 : 12});
+    else fitPlaces(state.itineraryPlan.filter(e => !day || e.day === day).map(e => placeById(e.placeId)));
     if (isMobile()) {
       setDrawer(1);
       if (points.length) requestAnimationFrame(() => fitPlaces(points, {includeRoads: true}));
@@ -218,7 +225,7 @@
     if (isMobile()) setDrawer(mode === 'plan' ? 2 : 1);
     requestAnimationFrame(() => {
       map.invalidateSize({pan: false});
-      if (mode === 'plan' && state.itinerary.length) fitPlaces(itineraryPath());
+      if (mode === 'plan' && state.itinerary.length) fitPlaces(itineraryPath(), {maxZoom: ui.base === 'art' ? 9 : 12});
     });
   }
 
@@ -239,23 +246,24 @@
     const points = [...visible.filter(p => p.category === 'hub'), ...visible.filter(p => p.category !== 'hub' && (zoom >= 9 || p.priority === '首选' || state.itinerary.includes(p.id)))];
     for (const p of points) {
       const {x, y} = map.latLngToContainerPoint(toMapCoordinates(p.lat, p.lng));
-      const name = p.name.split(/[·（(]/)[0].trim().replace(/(市区|天山国际机场|米林机场|站|县城)$/, '');
+      const name = p.name.split(/[·（(]/)[0].trim().replace(/(市区|县城)$/, '');
+      if (!name) continue;
       const width = name.length * 14 + 16;
+      const anchor = markerMap.get(p.id);
+      const parent = anchor && clusterLayer?.getVisibleParent(anchor);
+      const top = Math.max(y + 9, parent ? map.latLngToContainerPoint(parent.getLatLng()).y + 24 : y + 9);
       if (x < width / 2 || x > w - width / 2 || y < 50 || y > h - 56 ||
-          occupied.some(pos => Math.abs(x - pos.x) < (width + pos.width) / 2 && Math.abs(y - pos.y) < 49)) continue;
+          occupied.some(pos => Math.abs(x - pos.x) < (width + pos.width) / 2 && Math.abs(top - pos.top) < 24)) continue;
       const el = document.createElement('span');
       el.textContent = name;
       el.className = p.category === 'hub' ? 'city' : '';
       el.style.left = x + 'px';
-      const anchor = markerMap.get(p.id);
-      const parent = anchor && clusterLayer?.getVisibleParent(anchor);
-      const top = Math.max(y + 9, parent ? map.latLngToContainerPoint(parent.getLatLng()).y + 24 : y + 9);
       const left = mapBox.left + x - width / 2;
       if (top > h - 40 || pins.some(box => left < box.right + 2 && left + width > box.left - 2 &&
         top + mapBox.top < box.bottom + 2 && top + mapBox.top + 21 > box.top - 2)) continue;
       el.style.top = top + 'px';
       pane.append(el);
-      occupied.push({x, y, width});
+      occupied.push({x, top, width});
     }
   }
 
@@ -311,17 +319,6 @@
     }
     dom.searchInput.addEventListener('focus', () => { if (isMobile()) setDrawer(2); });
     dom.btnAdd.addEventListener('click', () => { if (isMobile()) setDrawer(0); });
-    dom.placeList.addEventListener('mouseover', event => {
-      const id = event.target.closest('.place-card')?.dataset.placeId;
-      if (!id) return;
-      const pin = markerMap.get(id);
-      if (!pin || !clusterLayer) return;
-      const visible = clusterLayer.getVisibleParent(pin);
-      visible?.getElement()?.classList.add('spotlight');
-    });
-    dom.placeList.addEventListener('mouseout', () => {
-      document.querySelectorAll('.spotlight').forEach(el => el.classList.remove('spotlight'));
-    });
     map.on('movestart', () => $('mapLabels').replaceChildren());
     map.on('moveend resize zoomend', drawLabels);
     new ResizeObserver(() => map.invalidateSize({pan: false})).observe(dom.map);

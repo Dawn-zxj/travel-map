@@ -40,11 +40,11 @@ src/route-planner.js 不包含特定地区名称。它接收地点、选中的�
 - endpointOrder 设置起终点候选排序
 - skipAfterWhenEndAreaIn 可以在终点位于指定区域时省略某个区域的返回点，适合北疆这类可以从南延地区结束行程的环线。
 
-规划器只负责生成路线节点。在线道路几何和里程匹配由 src/app.js 调用 OSRM 完成，服务失败时保留直线示意。
+规划器只负责生成路线节点。在线道路几何和里程匹配由 src/routes.js 调用 OSRM 完成，服务失败时保留直线示意。
 
 ## 页面状态
 
-页面主体逻辑位于 src/app.js，样式位于 src/styles.css。浏览器本地存储键来自 trip.json 的 storageKey。修改状态结构时需要保留旧数据迁移。
+`src/app.js` 仅定义共享上下文和入口。构建脚本按依赖顺序合并浏览器模块与样式，分享版不需要模块服务器。浏览器本地存储键来自 trip.json 的 storageKey。修改状态结构时需要保留旧数据迁移。
 
 地点坐标和导出数据统一使用 WGS84。starter 默认使用 OpenStreetMap 和 Esri 的全球底图，地图显示也使用 WGS84。西藏示例在 `trip.json` 中把 `map.provider` 设为 `amap`，把 `map.coordinateSystem` 设为 `gcj02`，页面只在绘制图钉、路线和地图点击位置时转换显示坐标。其他地区可以继续使用 starter 配置，也可以在 `map.baseLayers` 中配置当地瓦片服务。
 
@@ -64,6 +64,21 @@ src/route-planner.js 不包含特定地区名称。它接收地点、选中的�
 - pnpm release:zip 生成可分享的压缩包
 - pnpm release:north-xinjiang 生成北疆示例的 HTML 和 ZIP
 
-## 2.0 数据流
+## 3.0 数据流
 
 `itineraryPlan` 是唯一可变的站点顺序。兼容字段 `itinerary` 在保存时从它派生。`route-planner.js` 记录每次实际停留在路径中的索引，以区分重复中转。`schedule.js` 将每个路段归入一天，生成日程、时间冲突和地图线段。`history.js` 管理会话撤销。`atlas.js` 由构建脚本嵌入页面闭包，管理工作区、缓存、方案和导出。
+
+| 模块 | 责任 |
+| --- | --- |
+| `state.js`、`storage.js`、`history.js` | 规范化、迁移与存储。备份格式 v3 与地点迁移版本 2 独立，避免把用户删掉的内置地点重新加入。 |
+| `route-planner.js`、`journey.js` | 先排访问顺序，再按实际访问索引拆分来程、住宿和返程。指定分钟按分段比例覆盖。 |
+| `schedule.js`、`itinerary.js` | 纯函数计算每日时间线。交互层负责重排、锁定和渲染。跨夜返程可以有零个游玩站。 |
+| `routes.js`、`map.js`、`markers.js`、`viewport.js`、`coordinates.js` | 底图、坐标、聚合与镜头。仅驾车路段进入 OSRM，两个并发请求，按有向坐标对缓存。 |
+| `places.js`、`details.js`、`editor.js`、`geocoder.js` | 检索、详情、地点维护与地址搜索。 |
+| `conditions.js`、`photos.js` | 按点击查询天气或开放时间。本机重编码用户图片，限制单张大小。 |
+| `atlas.js`、`workspace.js`、`events.js`、`ui.js`、`init.js` | 工作区联动、主题、隐私、事件绑定与初始化。 |
+| `import.js`、`export.js` | 导入导出和交换格式。HTML 快照从初始化前的原始文档生成，默认仅本地模式。 |
+
+`scripts/build.mjs` 内的 `runtime` 明确指定运行顺序。新增模块需登记并重新构建。`styles.css` 为基础，`atlas.css` 控制响应式工作区，`workspace.css` 和 `theme.css` 分别提供行程组件与夜间配色。`scripts/check.mjs` 检查所有源码、脚本和测试的语法。
+
+验证时运行 `pnpm test:v2` 和 `pnpm test:v3`。后者用浏览器拦截已知服务，断言本地模式没有发出额外请求。联网回归和真实服务可用性要单独复核。

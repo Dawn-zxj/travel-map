@@ -61,3 +61,6 @@ Open the generated HTML and check the first view, filters, map pins, place detai
 
 The layout and interactions come from `src/template.html`, `src/styles.css`, and `src/app.js`. Data packages should be enough for regional customization. Edit those source files only when the shared product behavior or visual design needs to change for every example.
 
+## 3.0 verification
+
+Use a unique storage key. Build the region and test at 360 px and desktop widths in both themes. Try an overnight, two travel modes and a return day. Check no route enters an unplanned destination. Export a reduced HTML share and inspect its coordinates and descriptions before publication. Test without a connection. See [the data format](data-format.en.md) for optional opening feeds.

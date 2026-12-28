@@ -1,7 +1,7 @@
 {
   "name": "travel-map",
-  "version": "2.0.0",
-  "description": "A configurable single-file travel map with editable places and road itineraries.",
+  "version": "3.0.0",
+  "description": "Single-file travel atlas with editable maps, multi-modal itineraries, overnight stays and trip budgets.",
   "type": "module",
   "engines": {
     "node": ">=20"
@@ -13,13 +13,14 @@
     "build:starter": "node scripts/build.mjs dist/starter.html examples/starter/trip.json",
     "validate": "node scripts/validate-data.mjs",
     "validate:north-xinjiang": "node scripts/validate-data.mjs examples/north-xinjiang/trip.json",
-    "check": "node --check src/app.js && node --check src/atlas.js && node --check src/schedule.js && node --check src/history.js && node --check src/route-planner.js && node --check scripts/build.mjs && node --check scripts/trip-data.mjs && node --check scripts/validate-data.mjs && node --check scripts/browser.mjs",
-    "test": "pnpm build && node tests/config.test.mjs && node tests/framework.test.mjs && node tests/map.test.mjs && node tests/extra.test.mjs && node tests/itinerary.test.mjs && node tests/final.test.mjs && pnpm test:v2",
+    "check": "node scripts/check.mjs",
+    "test": "pnpm build && node tests/config.test.mjs && node tests/framework.test.mjs && node tests/map.test.mjs && node tests/extra.test.mjs && node tests/itinerary.test.mjs && node tests/final.test.mjs && pnpm test:v2 && node tests/v3.test.mjs",
     "test:v2": "pnpm build && pnpm build:north-xinjiang && node tests/v2.test.mjs",
     "test:itinerary": "node tests/itinerary.test.mjs",
     "previews": "node scripts/generate-previews.mjs",
     "release:zip": "pnpm build && python scripts/package-release.py",
-    "release:north-xinjiang": "pnpm build:north-xinjiang && python scripts/package-release.py examples/north-xinjiang/trip.json release/north-xinjiang.zip dist/north-xinjiang.html"
+    "release:north-xinjiang": "pnpm build:north-xinjiang && python scripts/package-release.py examples/north-xinjiang/trip.json release/north-xinjiang.zip dist/north-xinjiang.html",
+    "test:v3": "pnpm build:north-xinjiang && node tests/v3.test.mjs"
   },
   "devDependencies": {
     "leaflet": "1.9.4",

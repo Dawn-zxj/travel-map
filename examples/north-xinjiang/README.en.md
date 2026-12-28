@@ -21,3 +21,7 @@ node scripts/build.mjs dist/north-xinjiang.html examples/north-xinjiang/trip.jso
 The source coordinates and exports use WGS84. The current package can use an online provider that needs display conversion, but the data package remains WGS84. Check road access, scenic area opening status, reservations, border permits, and weather before travel.
 
 Use the [place research and image guide](../../docs/research-and-image-guide.en.md) when adding another region or collecting new image resources.
+
+## Plan a trip in 3.0
+
+Open Plan (行程) after selecting stops. Set transport, travel minutes and lodging in 交通与费用. Use 预算与返程 for group spending and the final leg. Export JSON before changing versions. [User guide](../../docs/user-guide.en.md)

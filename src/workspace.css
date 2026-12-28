@@ -1,0 +1,75 @@
+/* Shared workspace components */
+#theme {font:22px/1 "Segoe UI Symbol",sans-serif;padding:6px 9px;color:#ffdf9c}
+#planNumbers {display:flex;align-items:baseline;justify-content:space-around;gap:5px;color:#d3e4de;background:linear-gradient(110deg,#113940,#1e5852);padding:12px 6px;font:12px var(--sans);border-radius:10px;margin-bottom:12px}
+#planNumbers strong {font:600 19px Georgia,serif;color:#fff6df;margin-right:2px}
+#budgetPanel {margin:6px 0;padding:9px 11px;background:#f5efe4;color:#725129;border-radius:9px;font-size:12px}
+#budgetTitle {cursor:pointer;font-weight:600}
+#budgetBreakdown {line-height:1.7}
+.order-option {display:flex;gap:6px;align-items:center;font-size:12px;color:var(--muted);margin:10px 0}
+.order-option input,.check-field input {accent-color:var(--green)}
+.journey-link {display:flex;justify-content:space-between;align-items:center;text-align:left;gap:5px;width:100%;border:none;border-radius:6px;margin-top:6px;padding:8px;background:#eef4f0;font-size:12px;color:#225850}
+.journey-link span {overflow-wrap:anywhere}
+.journey-link b {flex:none}
+.journey-link:hover,.condition-actions button:hover {box-shadow:inset 0 0 0 1px #518f81}
+.alert-text,.over-budget,.save-status.warn {color:#b23b23!important}
+#journeyForm .dialog-body,#editForm .dialog-body>label:has(:is(#fHours,#fHoursUrl,#fPhoto)) {display:grid;gap:12px;font:13px/1.55 var(--sans)}
+#journeyForm .dialog-body {display:flex;flex-direction:column}
+#journeyForm .dialog-body>* {flex-shrink:0}
+#nightFields,#nightFields label {min-width:0}
+#nightFields select,#editForm :is(#fHours,#fHoursUrl,#fPhoto) {display:block;width:100%;font:inherit;background:var(--paper);color:var(--ink);padding:9px;border:1px solid var(--line);border-radius:8px}
+#journeyForm .settings-grid {margin:0 0 10px}
+#journeyForm :is(input:not([type=checkbox]),select){padding:9px 6px;font-size:14px}
+#journeyName {overflow-wrap:anywhere}
+#journeyForm .check-field,#exportDialog .check-field,#helpDialog .check-field {cursor:pointer;display:flex;align-items:center;gap:8px;margin:6px 0 12px;font-size:13px}
+.photo-editor {display:flex;align-items:center;gap:12px}
+#photoPreview {width:110px;height:70px;object-fit:cover;border-radius:8px}
+.conditions {background:#edf4ee;border-radius:10px;padding:12px;font:12px/1.65 var(--sans);margin:12px 0;color:#284e49;overflow-wrap:anywhere}
+.conditions small {display:block;font-size:11px}
+.conditions p {margin:0 0 6px}
+.conditions a {color:#106859;text-decoration:underline;text-underline-offset:3px}
+.condition-actions {display:flex;gap:7px;margin:5px 0}
+.condition-actions button {border:1px solid #cee0d6;border-radius:7px;color:inherit;background:var(--paper);padding:7px 5px;font-weight:600;flex:1}
+.condition-result:not(:empty) {padding-top:8px;border-top:1px solid var(--line);margin-top:8px}
+.forecast>div {display:flex;justify-content:space-between;gap:6px;border-bottom:1px solid var(--line);padding:4px 0;font-variant-numeric:tabular-nums}
+.pin-focus {filter:drop-shadow(0 0 6px #ffdc82);z-index:1200!important}
+.pin-focus>div {outline:3px solid #ffe6a9;outline-offset:2px}
+:focus-visible {outline:3px solid #ce8a42;outline-offset:2px}
+#itineraryDialog details>summary {line-height:1.5}
+#itineraryDialog .itinerary-item {grid-template-columns:24px minmax(0,1fr)}
+#itineraryDialog .itin-main {min-width:0;overflow-wrap:anywhere}
+#itineraryDialog .day-capacity {flex-wrap:wrap}
+#itineraryDialog .itinerary-day-head strong {font-family:var(--sans)}
+#itineraryDialog .itin-note-control {flex:1 0 100%}
+#itineraryDialog .itin-note-control input {min-width:0;width:100%}
+#itineraryDialog .itinerary-toolbar {margin:8px 0 0}
+@media(max-width:880px) {
+  #theme {font-size:19px;padding:5px}
+  .order-option,.journey-link,#dayTabs button,.condition-actions button {min-height:36px}
+  .header-actions .hbtn {min-height:32px}
+  .dialog .dialog-body {overscroll-behavior:contain}
+  .modes {z-index:1200}
+  .app-header .brand {min-width:0}
+}
+@media(max-width:380px) {
+  .app-header .brand-mark,.app-header .eyebrow {display:none}
+  .app-header .brand h1 {font-size:13px}
+  .header-actions .hbtn {padding:4px}
+  .settings-grid {gap:6px}
+}
+[hidden] {display:none!important}
+
+#itineraryDialog #variants {padding:0 0 7px;margin:0 0 8px}
+#itineraryDialog .dialog-head {padding-block:8px}
+#itineraryDialog .dialog-head h2 {font-size:18px}
+#itineraryDialog .endpoint-grid {margin:0 0 9px}
+#itineraryDialog #planNumbers {padding:8px;margin-bottom:8px}
+#itineraryDialog .itinerary-toolbar,#itineraryDialog .order-option {margin-block:0}
+#itineraryDialog .itinerary-day-head {flex-wrap:wrap}
+#itineraryDialog .day-stats {max-width:60%}
+#itineraryDialog .day-stats,#itineraryDialog .day-capacity {font-variant-numeric:tabular-nums}
+#itineraryDialog #budgetTitle:before {content:"预算与返程　"}
+#itineraryDialog .dialog-body {scroll-padding-top:52px}
+#itineraryDialog .itinerary-item:focus-within {border-color:#69a494}
+#itineraryDialog .dialog-body .field input,#itineraryDialog .dialog-body .field select {padding-block:7px}
+@media(max-width:880px){#itineraryDialog .itinerary-day-head .day-stats {max-width:100%;text-align:left}}
+.overnight-pin.booked {background:#134443;color:#ffdc91;border:2px solid #fff5d6}

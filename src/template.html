@@ -38,6 +38,7 @@
         <button data-mode="preview" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg>预览</button>
       </nav>
       <div class="header-actions">
+        <button class="hbtn" id="theme" title="切换深色地图" aria-label="切换深色地图">☾</button>
         <button class="hbtn history" id="undo" title="撤销上一步" aria-label="撤销">↶</button>
         <button class="hbtn history" id="redo" title="重做" aria-label="重做">↷</button>
         <button type="button" class="hbtn" aria-label="导入" id="btnImport" title="导入 JSON 备份、GeoJSON、KML 或 GPX">
@@ -102,7 +103,6 @@
     <div class="dialog-shell"><button class="grip" aria-label="切换行程面板高度"></button>
       <div class="dialog-head">
         <div>
-          <div class="eyebrow">MY ROUTE</div>
           <h2>我的行程</h2>
         </div>
         <button type="button" class="icon-btn" id="itineraryClose" aria-label="关闭我的行程">×</button>
@@ -117,10 +117,11 @@
         <div id="itineraryEmpty" class="itinerary-empty">
           <div class="itinerary-empty-icon" aria-hidden="true">✦</div>
           <h3>还没有选择景点</h3>
-          <p>在左侧景点卡片的右侧点 <strong>＋</strong>，或在景点详情里点「加入行程」。选好想去的地方后，再回到这里生成路线。</p>
+          <p>在探索页的景点卡片上点 <strong>＋</strong>，或在景点详情里点「加入行程」。选好想去的地方后，再回到这里生成路线。</p>
           <button type="button" id="itineraryBrowse" class="btn btn-primary">去选景点</button>
         </div>
         <div id="itineraryMain" hidden>
+          <div id="planNumbers"></div>
           <div class="endpoint-grid">
             <label class="field">
               <span>抵达 / 起点</span>
@@ -131,8 +132,8 @@
               <select id="tripEnd"></select>
             </label>
           </div>
-          <p class="field-note" id="itineraryHint">设置起点和终点后点「生成推荐路线」。系统会按区域和道路方向排顺序，附近景点会合并成一个路线节点。景点带“建议周边住宿”标记时，可优先把夜宿安排在景点附近，减少当天往返。在线时按公开路网绘制沿公路路线，断网时保留直线示意。</p>
           <details id="settings"><summary>日程设置</summary>
+            <p class="field-note" id="itineraryHint"></p>
             <div class="settings-grid">
               <label>出发日期<input id="startDate" type="date"></label>
               <label>行程天数<input id="tripDays" type="number" min="1" max="365"></label>
@@ -141,7 +142,22 @@
               <label>旅行节奏<select id="pace"><option value="easy">休闲 · 7 小时</option><option value="balanced">均衡 · 9 小时</option><option value="fast">紧凑 · 11 小时</option><option value="custom">自定义</option></select></label>
             </div>
           </details>
-          <div class="itinerary-toolbar"><span>拖动排序 · 点击站名定位</span><button type="button" id="itineraryAutoPlan" class="btn btn-ghost btn-small">自动按天安排</button></div>
+          <details id="budgetPanel">
+            <summary id="budgetTitle">预算与返程</summary>
+            <p id="budgetBreakdown"></p>
+            <div class="settings-grid">
+              <label>总预算（元）<input id="budget" type="number" min="0" step="0.01" placeholder="不限"></label>
+              <label>同行人数<input id="people" type="number" min="1" max="999"></label>
+              <label>其他开销（元）<input id="extras" type="number" min="0" step="0.01" placeholder="餐食等"></label>
+            </div>
+            <div class="settings-grid" id="returnFields">
+              <label>返程交通<select id="returnMode"></select></label>
+              <label>返程分钟<input id="returnMin" type="number" min="0" max="10080" placeholder="自动估算"></label>
+              <label>返程费用（元）<input id="returnFare" type="number" min="0" step="0.01"></label>
+            </div>
+            <p class="field-note">费用填全员合计。点各站「交通与费用」安排过夜和单站开销。</p>
+          </details>
+          <div class="itinerary-toolbar"><label class="order-option"><input type="checkbox" id="preserveOrder"> 保留当前顺序</label><button type="button" id="itineraryAutoPlan" class="btn btn-ghost btn-small">自动按天安排</button></div>
           <div id="dayTabs"></div>
           <div id="itineraryList" class="itinerary-list"></div>
           <div id="itineraryRouteLine" class="itinerary-route-line"></div>
@@ -211,6 +227,34 @@
   </aside>
 
   <!-- ── 编辑 / 新增地点 ─────────────────────────────── -->
+  <dialog id="journeyDialog" class="dialog narrow" aria-labelledby="journeyName">
+    <form id="journeyForm" class="dialog-shell">
+      <div class="dialog-head">
+        <div><div class="eyebrow">交通 · 花费 · 住宿</div><h2 id="journeyName"></h2></div>
+        <button type="button" class="icon-btn" id="journeyClose" aria-label="关闭">×</button>
+      </div>
+      <div class="dialog-body">
+        <div class="settings-grid">
+          <label>到达本站的交通<select id="transportFromPrevious" name="transportFromPrevious"></select></label>
+          <label>在途分钟<input id="travelMin" name="travelMin" type="number" min="0" max="10080" placeholder="自动估算"></label>
+          <label>交通费（元）<input id="fare" name="fare" type="number" min="0" max="100000000" step="0.01" placeholder="0"></label>
+          <label>游玩费（元）<input id="cost" name="cost" type="number" min="0" max="100000000" step="0.01" placeholder="0"></label>
+        </div>
+        <p class="field-note">填写全员总价。时间包括换乘与候车，留空时驾车优先匹配路网，其余按直线距离估算。交通设置随本站移动。</p>
+        <label class="check-field"><input type="checkbox" id="pinned" name="pinned"> 优化顺序时固定本站位置</label>
+        <label class="check-field"><input type="checkbox" id="sleep" name="sleep"> 游览后过夜，次日继续</label>
+        <div id="nightFields" hidden>
+          <label>住宿位置<select id="hotelId" name="hotelId"></select></label>
+          <div class="settings-grid">
+            <label>住宿名称<input id="hotel" name="hotel" maxlength="80" placeholder="选填"></label>
+            <label>当晚房费（元）<input id="room" name="room" type="number" min="0" max="100000000" step="0.01"></label>
+          </div>
+          <p class="field-note">选其他地点会计入当晚驾车行程。若与固定日期冲突，请手动调整日期。</p>
+        </div>
+      </div>
+      <div class="dialog-foot"><button class="btn btn-primary" type="submit">保存安排</button></div>
+    </form>
+  </dialog>
   <dialog id="editDialog" class="dialog">
     <form id="editForm" novalidate>
       <div class="dialog-head">
@@ -289,6 +333,11 @@
           <span>参考链接（选填，以 http:// 或 https:// 开头）</span>
           <input id="fSource" type="url" maxlength="500" placeholder="https://…">
         </label>
+        <label>开放时间或预约须知<input id="fHours" maxlength="180" placeholder="按景区公告填写"></label>
+        <label>官方公告链接<input id="fHoursUrl" type="url" maxlength="500" placeholder="https://…"></label>
+        <label>我的照片<input id="fPhoto" type="file" accept="image/jpeg,image/png,image/webp"></label>
+        <div class="photo-editor"><img id="photoPreview" alt="照片预览" hidden><button type="button" id="photoRemove" class="text-btn" hidden>移除我的照片</button></div>
+        <p class="field-note" id="photoInfo" role="status"></p>
         <div id="editError" class="form-error" hidden></div>
         <p class="field-note">坐标使用 WGS84。地图上的图钉会按这里填写的位置更新；也可以先在编辑模式下直接拖动图钉。</p>
       </div>
@@ -313,9 +362,10 @@
       </div>
       <div class="dialog-body">
         <p class="dialog-lead">导出的内容包含你后来添加、移动、修改或删除后的全部地点。想保存进度，优先留一份 JSON 备份。</p>
+        <label class="check-field"><input id="lightShare" type="checkbox"> 分享 HTML 时排除自传照片、站点备注、住宿名称和金额</label>
         <div class="export-grid">
-          <button type="button" class="export-card" data-export="html"><strong>分享地图 · HTML</strong><span>包含全部地点、已隐藏地点、行程和备注。发送前请检查私人信息。</span></button>
-          <button type="button" class="export-card" data-export="print"><strong>每日行程 · 打印 / PDF</strong><span>按日期整理站点、时间、备注与驾驶估算</span></button>
+          <button type="button" class="export-card" data-export="html"><strong>分享地图 · HTML</strong><span>包含全部地点、隐藏地点、坐标与行程。发送前请检查私人信息。</span></button>
+          <button type="button" class="export-card" data-export="print"><strong>每日行程 · 打印 / PDF</strong><span>按日期整理站点、时间、备注、住宿、预算与在途估算</span></button>
           <button type="button" class="export-card" data-export="json">
             <strong>JSON 备份 · 推荐</strong>
             <span>本工具下一次通过「导入」完整恢复，坐标、备注、自选清单和路线设置都保留。</span>
@@ -386,6 +436,7 @@
         <button type="button" class="icon-btn" id="helpClose" aria-label="关闭使用说明">×</button>
       </div>
       <div class="dialog-body">
+        <label class="check-field"><input type="checkbox" id="offline"> 仅本地模式 · 停用联网查询与在线底图</label>
         <div id="helpContent"></div>
       </div>
       <div class="dialog-foot">

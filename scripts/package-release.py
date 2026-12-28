@@ -43,34 +43,15 @@ add_file(map_path, f"{project_id}.html", required=True)
 add_file(ROOT / "README.md", "README.md")
 add_file(ROOT / "README.en.md", "README.en.md")
 add_file(ROOT / "CHANGELOG.md", "CHANGELOG.md")
-license_doc = "图片来源与许可-北疆.md" if project_id == "north-xinjiang-loop" else "图片来源与许可.md"
-for source, target in [
-    (ROOT / "LICENSE", "LICENSE"),
-    (ROOT / "docs" / "使用说明.md", "使用说明.md"),
-    (ROOT / "docs" / "数据格式.md", "数据格式.md"),
-    (ROOT / "docs" / "复刻西藏示例.md", "复刻西藏示例.md"),
-    (ROOT / "docs" / license_doc, license_doc),
-    (ROOT / "docs" / "architecture.md", "architecture.md"),
-    (ROOT / "docs" / "user-guide.en.md", "user-guide.en.md"),
-    (ROOT / "docs" / "data-format.en.md", "data-format.en.md"),
-    (ROOT / "docs" / "recreate-tibet-example.en.md", "recreate-tibet-example.en.md"),
-    (ROOT / "docs" / "景点调研与图片资源指引.md", "景点调研与图片资源指引.md"),
-    (ROOT / "docs" / "research-and-image-guide.en.md", "research-and-image-guide.en.md"),
-    (ROOT / "docs" / "publication-checklist.md", "发布前检查.md"),
-]:
-    add_file(source, target)
-
-for source in sorted((ROOT / "docs" / "images").glob("*")):
-    if source.is_file():
-        add_file(source, f"preview/{source.name}")
+add_file(ROOT / "LICENSE", "LICENSE", required=True)
+# Keep relative links between the two guides, examples and preview images intact.
+for source in sorted((ROOT / "docs").rglob("*")):
+    if source.is_file() and source.suffix.lower() in {".md", ".png"}:
+        add_file(source, source.relative_to(ROOT).as_posix())
 
 for source in sorted(example_dir.rglob("*")):
     if source.is_file() and source.name not in {".DS_Store", "Thumbs.db"}:
-        add_file(source, f"example/{source.relative_to(example_dir).as_posix()}")
-
-for source in sorted((ROOT / "examples" / "exports").glob("*")):
-    if source.is_file() and source.suffix.lower() in {".kml", ".geojson", ".gpx", ".csv", ".json"}:
-        add_file(source, f"exports/{source.name}")
+        add_file(source, f"examples/{example_dir.name}/{source.relative_to(example_dir).as_posix()}")
 
 output_path.parent.mkdir(parents=True, exist_ok=True)
 with zipfile.ZipFile(output_path, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as archive:

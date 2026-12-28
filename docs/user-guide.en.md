@@ -1,63 +1,45 @@
-# Travel Map User Guide
+# Travel Map 3.0 user guide
 
-## Open a map
+[Home](../README.en.md) · [中文](使用说明.md) · [Create a destination](recreate-tibet-example.en.md)
 
-Run `pnpm build`, then open the generated file in `dist/`. A built file contains the page code, place data, route data, and packaged images.
+Open the downloaded HTML in a current Chrome or Edge browser. Extract ZIP files first. If a chat app shows a static preview, open the file in a browser that runs local HTML. The moon toggles the night theme.
 
-The Tibet and North Xinjiang examples include an embedded regional image. When online tiles fail or the browser is offline, the page can switch to this image for an area overview. New road geometry and online satellite or road tiles need a network connection.
+## Try a two-day trip
 
-## Explore places
+Use the Northern Xinjiang example. These times and prices are sample inputs. To avoid network requests, open Help (使用说明) and tick 仅本地模式.
 
-Use the area tabs, category chips, priority filter, and search box to narrow the list. Select a card or a map pin to open its details. On desktop, the detail surface opens on the right side of the map. On a phone, it uses the bottom sheet. The top-left map button collapses the sidebar on a wide screen. Nearby pins combine into a count marker while zoomed out. The clustering threshold is configured in the page code and does not remove place records.
+1. In Explore (探索), search for 新疆国际大巴扎. Select ＋, then Plan (行程). Keep the airport endpoints.
+2. Open 日程设置, choose two days and an 08:30 start. Set the stay to 150 minutes.
+3. Open 交通与费用. Select bus, enter 90 minutes, ¥80 transport and ¥40 admission for the group. Tick 游览后过夜 and enter ¥300 for a nearby room.
+4. Expand 预算与返程. Set two travelers, a ¥480 budget and ¥20 in extras. Enter 45 minutes and ¥60 for the return.
+5. Generate the trip and reopen Plan. Day one runs 08:30–12:30 and day two 08:30–09:15. The total is ¥500, or ¥250 each, ¥20 over budget. Extras count once across the trip.
+6. Change the first appointment to 09:00. The estimated arrival is 10:00, so a warning appears. Unlock it or use Undo.
 
-## Build an itinerary
+## Explore and edit
 
-1. Click the plus button on a place card or in a place detail panel.
-2. Open **My itinerary**.
-3. Choose an arrival point and a final point when needed.
-4. Reorder places manually or click **Generate recommended route**.
-5. The planner keeps individual visits and intermediate waypoints in the same route used for the map and daily totals. Set a time or day to lock it. Re-optimizing changes the order within days. Auto-plan can move visits without a fixed day. Day tabs focus the map. On mobile, tap or drag the panel handle to change its height.
+Search, region and type filters combine. Clear filters or show hidden places if a stop is missing. Click a card or marker for details. Add a pin by choosing 添加 and clicking the map. In edit mode, drag pins to correct coordinates. Adding a search result directly creates a new place. Filling an existing form asks for confirmation.
 
-Use the comparison panel to save named alternatives in this browser. They reference the current places. Undo and redo apply to this session only. Share HTML exports all places, including hidden places, the active itinerary, notes and matched roads. Check for private details before sharing. Other saved plans are excluded. Print the daily itinerary to save a PDF. For upgrades, export a JSON backup and import it in replacement mode. Check old manual times because earlier files may lack lock metadata.
+A place can have one personal JPEG, PNG or WebP up to 20 MB. The browser compresses it locally. You can also add posted opening hours and a notice link. Hiding a place removes it from the current plan. Unhide and select it again to restore it.
 
-Use **Auto-plan by day** to split the selected places using the trip package's daily capacity. Each day shows distance, driving time, visit time, expected start and end time, and a warning when the total exceeds the available minutes. Change a start time or visit duration directly in the card. Drag a place to another day, or use its day selector. Road segments use a different color for each day.
+On mobile, drag or tap the sheet handle. Preview (预览) expands the map. Use Tab, Enter, Esc, Ctrl/Command + Z and Ctrl/Command + Shift + Z on desktop.
 
-When online, each route leg is sent to the public OSRM service and drawn along available roads. If a leg cannot be matched, the map keeps a dashed straight-line fallback and preserves the route order.
+## Plan and compare
 
-Places marked **Stay nearby** are scenic areas where an overnight stay can reduce backtracking. The note comes from the data package. It does not represent a hotel search, price, availability, or a reservation.
+- First generation suggests an order and assigns days. Tick 保留当前顺序 to retain your sequence, or pin an individual stop. Subsequent optimization stays within each day. Use arrows, drag a stop before another, or select a day. A cross-day move locks its date.
+- 自动按天安排 replans unlocked days. Editing a start time locks the appointment. Earlier arrivals add waiting time. Later arrivals produce a conflict. Clear the stay field to restore the default. Easy, balanced and fast presets allow 7, 9 and 11 hours per day.
+- The D1, D2 tabs isolate a day. Totals include transfers and waiting. Check warnings for midnight crossings, insufficient time and returns beyond the trip.
+- Inbound travel settings move with the destination. Review them after reordering. Without a start point the first stop has no inbound leg. Enter the whole travel duration including connections. Matched drives follow roads. Dashed drives use 1.3 times straight-line distance. Other modes use distance and assumed speed, shown as dotted lines.
+- An explicit overnight stay moves the next stop to the next day when possible. A different lodging location adds an evening drive. A final overnight with a return leg creates a return day. Check fixed dates if there is a conflict.
+- Enter all costs for the group in CNY. A zero budget disables the limit. Named alternatives share the current place library. Save each as a separate backup by loading it and exporting JSON.
 
-## Hide a place
+## Backup and sharing
 
-Use the hide button on a card or in the place details. Hidden places are removed from the normal list and map view. Enable **Show hidden** to restore one. Hiding a place also removes it from the current itinerary if it was selected.
+Export JSON before changing browser, path or version. In the new map for the same region, choose 导入 and 替换全部地点. Old plans default to driving and zero costs. Append imports places only. KML, GPX and GeoJSON exchange points. CSV is export-only. Printing includes notes, lodging and totals.
 
-## Edit and add places
+Browser storage is local, limited and dependent on file access. Export immediately if saving fails. History lasts for the current session. An HTML share is independently editable and starts in local-only mode. Reduced sharing removes personal photos, stop notes, hotel names and amounts. Hidden points, locations, dates, descriptions and links remain. Inspect it before sending and open HTML only from trusted sources.
 
-Enable edit mode to drag a pin or open the place editor. You can change the name, area, category, priority, coordinates, visit time, notes, image-related metadata, and overnight recommendation. Add a place by clicking **Add place**, then clicking the map.
+## Online services
 
-Coordinates entered in the editor are WGS84. A China-specific map provider can convert them at display time when the trip package sets `coordinateSystem` to `gcj02`.
+The offline base toggle changes the map layer. The separate local-only option disables application network requests. External links still open other sites. The starter has no embedded base and can show points and lines on a blank grid.
 
-The editor's **Search place coordinates** box uses `map.geocoder`. Search results can fill the form or create a place immediately. The saved place records the provider, search query, and timestamp. Search is unavailable offline and depends on the configured provider's CORS and usage policy.
-
-Use the [place research and image guide](research-and-image-guide.en.md) when an agent is collecting a new region. It defines the place fields, source checks, image licensing records, local image layout, and a reusable task prompt.
-
-## Save and transfer work
-
-Edits are saved in the current browser profile. Use the JSON backup export before moving to another browser or computer. JSON import restores places, hidden state, itinerary selections, endpoints, and the generated route state.
-
-GeoJSON, KML, GPX, and CSV exports are useful for continuing work in another map or GIS tool. Keep the original JSON backup when you want to restore all application fields.
-
-## Offline limits
-
-The embedded regional image, place records, fixed reference routes, filters, editing, and exports work without a network. Online basemaps, new OSRM route requests, and external map search links require a network connection. The embedded image is intended for orientation and does not replace live navigation.
-
-## Create a new region
-
-Start with `examples/starter` for a new region. Copy `examples/tibet-2027` when you want the Tibet layout and interactions. The travel package controls the content through `trip.json`, `places.json`, `routes.json`, `images.json`, and `assets/`.
-
-Validate and build the package before sharing it.
-
-```sh
-node scripts/validate-data.mjs path/to/trip.json
-node scripts/build.mjs dist/my-trip.html path/to/trip.json
-```
-
+Online tiles request the visible region, geocoding sends a query and driving routes send coordinates to OSRM. Weather requests send coordinates to Open-Meteo for the coming week in local time. Opening-hours requests query Overpass for a unique nearby OpenStreetMap name match. A configured status feed can supply an operating status updated within the last hour. Missing, outdated or ambiguous information cannot establish access. Verify actual conditions with the operator.

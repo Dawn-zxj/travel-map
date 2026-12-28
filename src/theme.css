@@ -1,0 +1,33 @@
+@media screen {
+  [data-theme=dark] :is(.popup-time,.popup-route,.day-capacity:not(.is-over),.segmented,.day-summary,.geocoder-result) {background:#214048;border-color:#3b555b}
+  [data-theme=dark] :is(.popup-route span,.segmented button:not(.active),.popup-time span,.itinerary-day-head small,.dialog-body .field-note,.itinerary-toolbar>span) {color:#cddedc}
+  [data-theme=dark] .segmented button.active {background:#166654;color:white}
+  [data-theme=dark] .leaflet-control-zoom a {background:#193139!important;color:white!important;border-color:#40565b!important}
+  [data-theme=dark] .day-capacity:not(.is-over) {color:#b5e8d6}
+  [data-theme=dark] .place-detail-panel.leaflet-popup-content-wrapper {background:var(--paper)!important}
+  :root[data-theme=dark] {
+    color-scheme:dark;
+    --paper:#14272d;--paper-2:#1a3137;--ink:#ebf1e9;--muted:#b3c8c6;--line:#345057;
+    --green:#71cfb6;--green-deep:#addcca;--route:#c25335;--ocean:#0b1c23;
+    --surface:#1d373e;--glass:#12292ff5;--accent:#9cdbc7;--muted2:#bfd1ce;
+  }
+  [data-theme=dark] .app-header {background:linear-gradient(105deg,#081920,#102f34);border-bottom:1px solid var(--line)}
+  [data-theme=dark] :is(.map-wrap,#map) {background-color:#0c1a22}
+  [data-theme=dark] #map .art-base-overlay {filter:brightness(.55) contrast(1.08) saturate(.67) hue-rotate(14deg)}
+  [data-theme=dark] #map .leaflet-tile-pane {filter:brightness(.72) saturate(.72)}
+  [data-theme=dark] :is(.sidebar,.dialog,.dialog-body,.dialog-head,.dialog-foot,.place-list,.place-card,.group-head,.mobile-sheet,.sheet-scroll,.popup-body,.popup-card,.popup-actions,.place-detail-panel,.itinerary-item,.export-card,.import-box,#dayTabs) {background:var(--paper);color:var(--ink);border-color:var(--line)}
+  [data-theme=dark] :is(.sidebar-foot,.area-tabs,.card-thumb,.popup-winter,.geocoder-results,.edit-hint,.conditions,.itinerary-day,.itin-num,.itinerary-summary,.summary-stats>div,.day-summary span,.itinerary-route-line span,.day-overnight,.overnight-note,.overnight-plan,.variant-item,.dialog-hint,.photo-placeholder,#settings,#budgetPanel,.help-section,.overnight-chip,.cat-chip,.hide-toggle,.journey-link,.icon-mini,.icon-btn,#placeDetailClose,.btn-ghost,.btn-hide,.btn-ghost-link,#btnAdd,.check-field,.btn:not([class*="btn-"]),#dayTabs button) {color:var(--muted2);background:var(--surface);border-color:var(--line)}
+  [data-theme=dark] :is(.card-name,.visit-name,.itinerary-day-head strong,.popup-body h3,.dialog h2,.dialog h3,.group-name,.export-card strong,.help-section strong,#budgetTitle,.summary-stats strong,.field,.popup-desc,.popup-winter strong,.brand h1) {color:var(--ink)}
+  [data-theme=dark] :is(.card-route,.card-stay,.card-meta,.list-meta,.area-tab,.group-count,.field-note,.itinerary-toolbar,.itinerary-summary p,.itin-main small,.day-stats,.itinerary-day-head small,#itineraryHint,.save-status,.dialog-lead,.dialog-hint,.popup-time,.popup-route,.popup-meta,.popup-winter span,.check-label,.export-card span,.help-section p,.help-section li,.itin-controls label,.dialog-body label,.field>span,.day-overnight small,.legend-row,.legend-title,.itinerary-empty) {color:var(--muted)}
+  [data-theme=dark] :is(.text-btn,.conditions a,.popup-source a,#geoLookup,#moreFilters,#variants summary,.day-capacity,.day-capacity b,.day-overnight strong,.help-section a,.journey-link b,.dialog-body a) {color:var(--accent)}
+  [data-theme=dark] :is(.place-card:hover,.place-card.current,.export-card:hover,.journey-link:hover,.cat-chip.active,.condition-actions button:hover) {background:#234640;color:#e4f5eb}
+  [data-theme=dark] :is(.area-tab.active,#dayTabs button[aria-pressed=true],.btn-primary,.trip-toggle:not(.is-selected),.map-pill.active,.base-switch button.active,.btn-selected) {background:#23695d;color:white}
+  [data-theme=dark] :is(input:not([type=checkbox],[type=radio]),select,textarea,#searchInput,.condition-actions button) {color:#e1eeeb!important;background:#102328!important;border-color:#416165!important}
+  [data-theme=dark] :is(input,textarea)::placeholder {color:#90aca7}
+  [data-theme=dark] .itin-controls input.fixed {border-color:var(--brass)!important}
+  [data-theme=dark] :is(.route-legend,.map-pill,.map-home,.base-switch,.sidebar-toggle,.leaflet-control-zoom a,.leaflet-tooltip) {background:var(--glass);color:#d8e8df;border-color:var(--line)}
+  [data-theme=dark] :is(.btn-danger-ghost,.day-capacity.is-over,.day-capacity.is-over b,.over-budget,.alert-text,.save-status.warn,.form-error,.icon-mini.remove) {color:#ffb39a!important;background:#4d332f}
+  [data-theme=dark] .dialog-body .btn-route {color:white}
+  [data-theme=dark] .popup-actions .btn {border-color:#42605f}
+  [data-theme=dark] .dialog .eyebrow {color:var(--brass)}
+}

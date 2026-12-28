@@ -14,3 +14,7 @@ node scripts/build.mjs dist/my-trip.html examples/starter/trip.json
 模板没有内嵌图片和固定路线。需要图片时，在 `images.json` 中按地点 id 增加条目，并把文件放入 `assets/images/`。需要打开页面时显示的固定路线时，再在 `routes.json` 中增加路线记录。
 
 如果希望保留完整的西藏版排版和交互，请复制 `examples/tibet-2027`，并参考 [复刻西藏示例](../../docs/复刻西藏示例.md) 替换旅行数据。
+
+## 用 3.0 试排行程
+
+选点后打开「行程」，在「交通与费用」填写交通方式、在途分钟和住宿，在「预算与返程」设置全员预算和返程。换版本前请先导出 JSON。[查看操作示例](../../docs/使用说明.md)

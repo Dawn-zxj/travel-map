@@ -35,3 +35,5 @@ jobs:
         run: pnpm build:north-xinjiang
       - name: Check offline itinerary, persistence and sharing
         run: node tests/v2.test.mjs
+      - name: Check transport, budgets, privacy and mobile layout
+        run: node tests/v3.test.mjs

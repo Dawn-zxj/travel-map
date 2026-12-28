@@ -108,7 +108,7 @@ await page.locator('#tripBar').click();
 await page.locator('#itineraryDialog[open]').waitFor();
 await wait(page, 400);
 await page.locator('#itineraryGenerate').click();
-await page.waitForFunction(() => !document.querySelector('#tripBarHint').textContent.includes('匹配公路中'), null, {timeout: 55000}).catch(() => {});
+await page.waitForFunction(() => !document.querySelector('#tripBarHint').textContent.includes('路线匹配中'), null, {timeout: 55000}).catch(() => {});
 await wait(page, 3200);
 await page.screenshot({ path: path.join(imagesDir, 'preview-route-map.png') });
 await page.locator('#tripBar').click();
@@ -119,6 +119,9 @@ if (fs.existsSync(north)) {
   await page.goto(pathToFileURL(north).href);
   await wait(page, 1100);
   await page.screenshot({ path: path.join(imagesDir, 'preview-north-xinjiang.png') });
+  await page.click('#theme');
+  await wait(page, 450);
+  await page.screenshot({ path: path.join(imagesDir, 'preview-dark.png') });
 }
 await ctx.close();
 

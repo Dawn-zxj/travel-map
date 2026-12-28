@@ -10,7 +10,7 @@ window.TravelHistory = {
         if (data === stack[cursor]) return;
         stack.splice(cursor + 1);
         stack.push(data);
-        if (stack.length > limit) stack.shift();
+        while (stack.length > limit || (stack.length > 2 && stack.reduce((n, item) => n + item.length, 0) > 16000000)) stack.shift();
         cursor = stack.length - 1;
       },
       can(delta) { return cursor + delta >= 0 && cursor + delta < stack.length; },

@@ -1,3 +1,4 @@
+import { Script } from 'node:vm';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -23,12 +24,20 @@ const inlineScript = (s) => s.replace(/<\/script/gi, '<\\/script');
 
 const leafletCss = read(path.join(root, 'node_modules/leaflet/dist/leaflet.css'));
 const pluginCss = read(path.join(root, 'node_modules/leaflet.markercluster/dist/MarkerCluster.css'));
-const appCss = ['styles', 'atlas'].map(name => read(path.join(sourceDir, `${name}.css`))).join('\n');
+const appCss = ['styles', 'atlas', 'workspace', 'theme'].map(name => read(path.join(sourceDir, `${name}.css`))).join('\n');
 const leafletJs = stripMap(read(path.join(root, 'node_modules/leaflet/dist/leaflet.js')));
 const pluginJs = stripMap(read(path.join(root, 'node_modules/leaflet.markercluster/dist/leaflet.markercluster.js')));
 const routePlannerJs = read(path.join(sourceDir, 'route-planner.js'));
-const appJs = ['schedule', 'history', 'app'].map(name => read(path.join(sourceDir, `${name}.js`))
-  .replace('/*__ATLAS__*/', () => read(path.join(sourceDir, 'atlas.js')))).join('\n');
+// Bundle the shared runtime once. No network imports or module loader at file://.
+const runtime = [
+  'state', 'coordinates', 'storage', 'map', 'places', 'markers', 'details',
+  'routes', 'itinerary', 'viewport', 'geocoder', 'editor', 'export', 'import',
+  'ui', 'atlas', 'journey', 'conditions', 'photos', 'workspace', 'events', 'init'
+];
+const source = name => read(path.join(sourceDir, `${name}.js`));
+const features = runtime.map(name => `  // src/${name}.js\n${source(name)}`).join('\n');
+const appJs = [source('schedule'), source('history'), source('app').replace('/*__FEATURES__*/', () => features)].join('\n');
+new Script(appJs, { filename: 'travel-map.bundle.js' });
 const embeddedConfig = { ...tripConfig };
 if (tripConfig.offlineBase && tripConfig.offlineBase.src) {
   const artPath = path.resolve(assetsDir, tripConfig.offlineBase.src);
