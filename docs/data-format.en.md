@@ -160,3 +160,6 @@ node scripts/validate-data.mjs path/to/trip.json
 node scripts/build.mjs dist/my-trip.html path/to/trip.json
 ```
 
+## Version 2.0 duration fields
+
+Optional numeric `stayMin`, `stayMax` and `recommendedStay` values use minutes. The scheduler next tries the localized `stay` label, then `planner.defaultStayMin`. Manual duration edits take precedence.

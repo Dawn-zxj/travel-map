@@ -224,6 +224,35 @@
     const orderedIds = [];
     const groups = [];
     addRouteWaypoint(path, start);
+    if (respectOrder) {
+      // Preserve interleaved regions and individual visits, including endpoints.
+      const visits = [];
+      const addTransfers = ids => {
+        for (const p of waypointPlaces(ids, placeById)) {
+          if (!p.hidden) addRouteWaypoint(path, p);
+        }
+      };
+      for (const [i, id] of selected.entries()) {
+        const p = placeById(id);
+        const area = p.area;
+        const profile = planner.areaProfiles[area] || {};
+        if (placeById(selected[i - 1])?.area !== area && p.id !== startId) {
+          addTransfers(start?.area === area && i === 0
+            ? profile.beforeWaypointsIfStartArea || profile.beforeWaypoints
+            : profile.beforeWaypointsIfStartAreaDifferent || profile.beforeWaypoints);
+          addTransfers(profile.routeWaypoints);
+        }
+        addRouteWaypoint(path, p);
+        visits.push(path.length - 1);
+        if (placeById(selected[i + 1])?.area !== area && p.id !== endId &&
+            !(profile.skipAfterWhenEndId && profile.skipAfterWhenEndId === endId) &&
+            !profile.skipAfterWhenEndAreaIn?.includes(end?.area)) {
+          addTransfers(profile.afterWaypoints);
+        }
+      }
+      addRouteWaypoint(path, end);
+      return { orderedIds: selected, path, visits, groups, overnights: overnightRecommendations(selected, placeById) };
+    }
 
     for (const area of orderedRouteAreas(selected, start, respectOrder, placeById, planner)) {
       const clusters = buildAreaClusters(selected, area, originalIndex, startId, endId, placeById, planner);
@@ -261,6 +290,8 @@
       }
     }
     addRouteWaypoint(path, end);
+    if (selected.includes(startId)) orderedIds.unshift(startId);
+    if (endId !== startId && selected.includes(endId)) orderedIds.push(endId);
     const overnights = overnightRecommendations(orderedIds, placeById);
     return { orderedIds, path, groups, overnights };
   }

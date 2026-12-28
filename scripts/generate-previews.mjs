@@ -27,7 +27,9 @@ const previewArea = await page.evaluate(() => {
 });
 const detailPlaceId = firstPlaceId((place) => place.category === 'must');
 const mobilePlaceId = firstPlaceId((place) => place.category === 'photo');
-const routePlaceIds = tripPlaces.filter((place) => place.category !== 'hub').map((place) => place.id).slice(0, 5);
+const routePlaceIds = ['suosong-village', 'basum-tso', 'potala-palace', 'jokhang-barkhor', 'namtso-tashi']
+  .filter(id => tripPlaces.some(place => place.id === id));
+if (!routePlaceIds.length) routePlaceIds.push(...tripPlaces.filter(p => p.category !== 'hub').slice(0, 5).map(p => p.id));
 await page.screenshot({ path: path.join(imagesDir, 'preview.png') });
 
 await page.locator('#btnExport').click();
@@ -105,10 +107,19 @@ for (const id of routePlaceIds) {
 await page.locator('#tripBar').click();
 await page.locator('#itineraryDialog[open]').waitFor();
 await wait(page, 400);
-await page.screenshot({ path: path.join(imagesDir, 'preview-route.png') });
 await page.locator('#itineraryGenerate').click();
-await wait(page, 1400);
+await page.waitForFunction(() => !document.querySelector('#tripBarHint').textContent.includes('匹配公路中'), null, {timeout: 55000}).catch(() => {});
+await wait(page, 3200);
 await page.screenshot({ path: path.join(imagesDir, 'preview-route-map.png') });
+await page.locator('#tripBar').click();
+await wait(page, 700);
+await page.screenshot({ path: path.join(imagesDir, 'preview-route.png') });
+const north = path.join(root, 'dist', 'north-xinjiang.html');
+if (fs.existsSync(north)) {
+  await page.goto(pathToFileURL(north).href);
+  await wait(page, 1100);
+  await page.screenshot({ path: path.join(imagesDir, 'preview-north-xinjiang.png') });
+}
 await ctx.close();
 
 console.log('page errors', logs);

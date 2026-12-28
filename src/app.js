@@ -6,7 +6,9 @@
   const INITIAL_PLACES = window.__TRIP_DATA__ || [];
   const ROUTE_DATA = window.__ROUTE_DATA__ || [];
   const IMAGE_DATA = window.__IMAGE_DATA__ || {};
-  const STORAGE_KEY = String(APP_CONFIG.storageKey || `${APP_CONFIG.id || 'trip-map'}-v1`);
+  const snapshot = JSON.parse(document.getElementById('tripSnapshot').textContent);
+  let originalHtml;
+  const STORAGE_KEY = snapshot?.key || String(APP_CONFIG.storageKey || `${APP_CONFIG.id || 'trip-map'}-v1`);
   const DATA_VERSION = 2;
   const ROAD_ROUTER_URL = 'https://router.project-osrm.org/route/v1/driving';
   const TRIP = {
@@ -118,17 +120,6 @@
     return Math.round(Number(value) * 1e6) / 1e6;
   }
 
-  function parseStayMinutes(value) {
-    const text = String(value || '').trim();
-    if (!text) return 90;
-    if (/半天/.test(text)) return 180;
-    if (/全天|1天/.test(text)) return 360;
-    const hours = [...text.matchAll(/(\d+(?:\.\d+)?)\s*(?:–|-|至)?\s*(\d+(?:\.\d+)?)?\s*小时/g)]
-      .map((match) => (Number(match[2] || match[1]) + Number(match[1])) / 2);
-    if (hours.length) return Math.max(15, Math.round(hours.reduce((sum, value) => sum + value, 0) * 60));
-    return 90;
-  }
-
   function itineraryPlanEntry(raw, index, placesById) {
     const placeId = typeof raw === 'string' ? raw : String(raw?.placeId || raw?.id || '');
     if (!placeId || !placesById.has(placeId)) return null;
@@ -138,12 +129,14 @@
     const stayMin = Number(raw?.stayMin);
     return {
       placeId,
-      day: Number.isFinite(day) && day >= 1 ? Math.round(day) : 1,
+      day: Number.isFinite(day) && day >= 1 ? Math.min(365, Math.round(day)) : 1,
       order: Number.isFinite(order) && order >= 0 ? Math.round(order) : index,
       startTime: /^\d{2}:\d{2}$/.test(String(raw?.startTime || '')) ? raw.startTime : '09:00',
-      stayMin: Number.isFinite(stayMin) && stayMin > 0 ? Math.round(stayMin) : parseStayMinutes(place.stay),
+      stayMin: Number.isFinite(stayMin) && stayMin > 0 ? Math.max(15, Math.min(1440, Math.round(stayMin))) : plannerDefaultStay(place),
       transportFromPrevious: String(raw?.transportFromPrevious || 'car'),
       note: String(raw?.note || '').trim().slice(0, 240),
+      fixedDay: raw?.fixedDay === true,
+      manualStay: raw?.manualStay === true || (raw?.manualStay === undefined && stayMin > 0),
       locked: raw?.locked === true
     };
   }
@@ -163,24 +156,14 @@
       .map((entry, index, entries) => ({ ...entry, order: entries.filter((item) => item.day === entry.day).indexOf(entry) }));
   }
 
-  function itineraryIds() {
-    return state.itinerary.slice();
-  }
-
-  function syncItineraryPlanOrder() {
-    const planById = new Map(state.itineraryPlan.map((entry) => [entry.placeId, entry]));
-    const placesById = new Map(state.places.map((place) => [place.id, place]));
-    state.itineraryPlan = state.itinerary.map((placeId, index) => (
-      planById.get(placeId) || itineraryPlanEntry(placeId, index, placesById)
-    )).filter(Boolean);
-    const orderByDay = new Map();
-    state.itineraryPlan = state.itineraryPlan.map((entry) => {
-      const order = orderByDay.get(entry.day) || 0;
-      orderByDay.set(entry.day, order + 1);
-      return { ...entry, order };
-    });
-  }
-
+  // Only itineraryPlan is mutable. The legacy ID array is derived for old backups.
+  Object.defineProperty(state, 'itinerary', {
+    enumerable: true,
+    get() { return this.itineraryPlan.map(e => e.placeId); }
+  });
+  let timeline = null;
+  let dayFocus = 0;
+  const history = window.TravelHistory.create(32);
   function planEntryFor(placeId) {
     return state.itineraryPlan.find((entry) => entry.placeId === placeId);
   }
@@ -212,7 +195,7 @@
   }
 
   function parseTripDays() {
-    const configured = Number(plannerConfig().tripDays ?? plannerConfig().days);
+    const configured = Number(state.settings?.days ?? plannerConfig().tripDays ?? plannerConfig().days);
     if (Number.isFinite(configured) && configured > 0) return Math.max(1, Math.round(configured));
     const dateText = String(TRIP.dates || '');
     const fullRange = dateText.match(/(\d{4})[./](\d{1,2})[./](\d{1,2})\s*[–—-]\s*(?:(\d{4})[./])?(\d{1,2})[./](\d{1,2})/);
@@ -225,129 +208,50 @@
   }
 
   function plannerDayStart() {
-    return minutesToTime(timeToMinutes(plannerConfig().dayStartTime || '09:00'));
+    return minutesToTime(timeToMinutes(state.settings?.start || plannerConfig().dayStartTime || '09:00'));
   }
 
   function plannerAvailableMinutes() {
-    const configured = Number(plannerConfig().dailyAvailableMin ?? plannerConfig().availableMinutes);
+    const configured = Number(state.settings?.limit ?? plannerConfig().dailyAvailableMin ?? plannerConfig().availableMinutes);
     return Number.isFinite(configured) && configured > 0 ? Math.round(configured) : 600;
   }
 
   function plannerDefaultStay(place) {
-    const configured = Number(plannerConfig().defaultStayMin);
-    if (Number.isFinite(configured) && configured > 0) return Math.round(configured);
-    return parseStayMinutes(place?.stay);
-  }
-
-  function routeEstimateBetween(from, to) {
-    if (!from || !to) return { distanceKm: 0, durationMin: 0, source: 'none' };
-    const segment = customRoadSegments.get(roadSegmentKey(from, to));
-    return segment || fallbackRoadSegment(from, to);
+    return window.TravelSchedule.dwell(place, Number(plannerConfig().defaultStayMin) || 90, state.settings?.pace);
   }
 
   function planEntriesByDay() {
-    const map = new Map();
+    const result = new Map();
     for (const entry of state.itineraryPlan) {
-      if (!map.has(entry.day)) map.set(entry.day, []);
-      map.get(entry.day).push(entry);
+      if (!result.has(entry.day)) result.set(entry.day, []);
+      result.get(entry.day).push(entry);
     }
-    for (const entries of map.values()) entries.sort((a, b) => a.order - b.order);
-    return map;
+    return result;
   }
 
-  function updatePlanTimes() {
-    const byDay = planEntriesByDay();
-    for (const [day, entries] of byDay) {
-      let cursor = timeToMinutes(plannerDayStart());
-      for (const entry of entries) {
-        const previous = state.itinerary[state.itinerary.indexOf(entry.placeId) - 1];
-        const previousPlace = previous ? placeById(previous) : (day === 1 ? placeById(state.tripStart) : null);
-        const travel = routeEstimateBetween(previousPlace, placeById(entry.placeId));
-        cursor += travel.durationMin;
-        entry.startTime = minutesToTime(cursor);
-        entry.stayMin = Math.max(15, Math.round(Number(entry.stayMin) || plannerDefaultStay(placeById(entry.placeId))));
-        cursor += entry.stayMin;
-      }
+  function updatePlanTimes(assign = false) {
+    const plan = rebuildRoutePlan(true);
+    timeline = window.TravelSchedule.calculate({
+      entries: state.itineraryPlan, path: plan.path, visits: plan.visits,
+      estimate: (a, b) => customRoadSegments.get(roadSegmentKey(a, b)) || fallbackRoadSegment(a, b),
+      start: timeToMinutes(plannerDayStart()), limit: plannerAvailableMinutes(),
+      days: parseTripDays(), assign, clock: minutesToTime, minutes: timeToMinutes
+    });
+    state.itineraryPlan = timeline.plan;
+    if (dom.tripSubtitle) {
+      const date = state.settings?.date;
+      const summary = date ? date.replaceAll('-', '.') + ' 起' : TRIP.dateLabel || TRIP.dates;
+      dom.tripSubtitle.textContent = [date || state.settings?.days ? [summary, parseTripDays() + ' 天'].filter(Boolean).join(' · ') : summary, TRIP.route].filter(Boolean).join(' · ');
     }
+    if (!timeline.daily.has(dayFocus)) dayFocus = 0;
   }
 
   function autoAssignItineraryDays() {
-    const ids = state.itinerary.slice();
-    if (!ids.length) {
-      state.itineraryPlan = [];
-      return;
-    }
-    const available = plannerAvailableMinutes();
-    const days = parseTripDays();
-    const placesById = new Map(state.places.map((place) => [place.id, place]));
-    const entries = [];
-    let day = 1;
-    let dayMinutes = 0;
-    let previous = placeById(state.tripStart);
-    for (const [index, id] of ids.entries()) {
-      const place = placesById.get(id);
-      if (!place) continue;
-      const travel = routeEstimateBetween(previous, place);
-      const stayMin = plannerDefaultStay(place);
-      const required = travel.durationMin + stayMin;
-      if (dayMinutes > 0 && day < days && dayMinutes + required > available) {
-        day += 1;
-        dayMinutes = 0;
-        previous = placeById(ids[index - 1]) || previous;
-      }
-      const dayEntries = entries.filter((entry) => entry.day === day);
-      entries.push({
-        placeId: id,
-        day,
-        order: dayEntries.length,
-        startTime: minutesToTime(timeToMinutes(plannerDayStart()) + dayMinutes + travel.durationMin),
-        stayMin,
-        transportFromPrevious: 'car',
-        note: '',
-        locked: false
-      });
-      dayMinutes += required;
-      previous = place;
-    }
-    state.itineraryPlan = entries;
-    updatePlanTimes();
+    updatePlanTimes(true);
   }
 
-  function dayMetrics(day, entries) {
-    const available = plannerAvailableMinutes();
-    let travelMin = 0;
-    let distanceKm = 0;
-    let previous = placeById(state.tripStart);
-    const firstIndex = state.itinerary.indexOf(entries[0]?.placeId);
-    if (firstIndex > 0) previous = placeById(state.itinerary[firstIndex - 1]);
-    for (const entry of entries) {
-      const place = placeById(entry.placeId);
-      const segment = routeEstimateBetween(previous, place);
-      distanceKm += segment.distanceKm;
-      travelMin += segment.durationMin;
-      previous = place;
-    }
-    const lastDay = Math.max(day, ...state.itineraryPlan.map((entry) => entry.day));
-    if (day === lastDay && state.tripEnd && previous && placeById(state.tripEnd)?.id !== previous.id) {
-      const segment = routeEstimateBetween(previous, placeById(state.tripEnd));
-      distanceKm += segment.distanceKm;
-      travelMin += segment.durationMin;
-    }
-    const stayMin = entries.reduce((sum, entry) => sum + Math.max(15, Number(entry.stayMin) || 0), 0);
-    const totalMin = Math.round(travelMin + stayMin);
-    const startMin = Math.min(...entries.map((entry) => timeToMinutes(entry.startTime, timeToMinutes(plannerDayStart()))));
-    const endMin = startMin + totalMin;
-    return {
-      day,
-      distanceKm: Math.round(distanceKm),
-      travelMin: Math.round(travelMin),
-      stayMin,
-      totalMin,
-      availableMin: available,
-      startTime: minutesToTime(startMin),
-      endTime: minutesToTime(endMin),
-      over: totalMin > available
-    };
+  function dayMetrics(day) {
+    return timeline.daily.get(day);
   }
 
   // Saved and exported coordinates remain WGS84. China-specific map providers
@@ -459,6 +363,8 @@
       priority,
       lat: round6(lat),
       lng: round6(lng),
+      ...Object.fromEntries(['stayMin', 'stayMax', 'recommendedStay']
+        .filter(key => Number(raw[key]) > 0).map(key => [key, Number(raw[key])])),
       stay: String(raw.stay || '').trim().slice(0, 60),
       route: String(raw.route || '').trim().slice(0, 240),
       description: String(raw.description ?? raw.desc ?? '').trim().slice(0, 800),
@@ -476,7 +382,9 @@
 
   function loadInitialState() {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
+      let raw;
+      try { raw = localStorage.getItem(STORAGE_KEY); } catch { /* Shared files also work without storage. */ }
+      raw ||= snapshot && JSON.stringify(snapshot.state);
       if (raw) {
         const parsed = JSON.parse(raw);
         const incoming = Array.isArray(parsed) ? parsed : parsed.places;
@@ -522,7 +430,7 @@
             const tripStart = hasSavedTrip ? pickEndpoint(parsed.tripStart, DEFAULT_START) : pickEndpoint(DEFAULT_START, '');
             const tripEnd = hasSavedTrip ? pickEndpoint(parsed.tripEnd, DEFAULT_END) : pickEndpoint(DEFAULT_END, '');
             const routeGenerated = Boolean(parsed.routeGenerated) && itinerary.length > 0;
-            return { places, restored: true, migrated, itinerary, itineraryPlan, tripStart, tripEnd, routeGenerated };
+            return { places, restored: true, migrated, itinerary, itineraryPlan, tripStart, tripEnd, routeGenerated, settings: parsed.settings };
           }
         }
       }
@@ -541,10 +449,14 @@
     };
   }
 
-  function saveState() {
+  function saveState(record = true) {
+    updatePlanTimes();
+    if (record) history.push(state);
+    updateHistoryButtons();
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({
-        version: 1,
+        version: 2,
+        settings: state.settings,
         dataVersion: DATA_VERSION,
         updatedAt: new Date().toISOString(),
         places: state.places,
@@ -704,6 +616,7 @@
     dom.btnSat.setAttribute('aria-pressed', String(kind === 'sat'));
     if (activeBaseLayer) map.removeLayer(activeBaseLayer);
     activeBaseLayer = createBaseLayer(kind).addTo(map);
+    drawLabels();
   }
 
   function getVisiblePlaces() {
@@ -713,7 +626,7 @@
       if (ui.area !== '全部' && p.area !== ui.area) return false;
       if (!ui.categories.has(p.category)) return false;
       if (ui.topOnly && p.priority !== '首选') return false;
-      if (ui.selectedOnly && !state.itinerary.includes(p.id)) return false;
+      if (ui.selectedOnly && !planEntryFor(p.id)) return false;
       if (!q) return true;
       const haystack = [
         p.name, p.route, p.description, p.winter, p.stay, p.area,
@@ -754,6 +667,9 @@
     renderMarkers(visible);
     renderCustomRoute();
     updateTripBar();
+    $('geoLookup').hidden = !ui.search;
+    if (!dom.placeDetailPanel.hidden) highlightCard(dom.placeDetailPanel.dataset.placeId);
+    drawLabels();
     if (options.fit) fitPlaces(visible.filter((p) => !p.hidden && p.mapVisible !== false));
   }
 
@@ -819,7 +735,7 @@
     if (state.routeGenerated && state.itinerary.length) {
       const order = state.itinerary.indexOf(p.id);
       if (order >= 0) orderBadge = `<span class="order-badge" title="自选路线第 ${order + 1} 站">${order + 1}</span>`;
-      else if (p.id === state.tripStart) orderBadge = '<span class="order-badge endpoint">起</span>';
+      else if (p.id === state.tripStart) orderBadge = `<span class="order-badge endpoint">${state.tripEnd === p.id ? '环' : '起'}</span>`;
       else if (p.id === state.tripEnd) orderBadge = '<span class="order-badge endpoint end">终</span>';
     }
     const overnightBadge = p.overnightRecommended ? '<span class="overnight-pin" title="建议在景点周边住宿">宿</span>' : '';
@@ -846,6 +762,12 @@
 
   function renderMarkers(visible) {
     visible = visible.filter((p) => !p.hidden && p.mapVisible !== false);
+    if (state.routeGenerated && ui.selectedOnly) {
+      for (const id of [state.tripStart, state.tripEnd]) {
+        const endpoint = placeById(id);
+        if (endpoint && !endpoint.hidden && !visible.includes(endpoint)) visible.push(endpoint);
+      }
+    }
     if (clusterLayer) {
       map.removeLayer(clusterLayer);
       clusterLayer = null;
@@ -879,12 +801,16 @@
         alt: p.name,
         keyboard: true
       });
-      marker.bindTooltip(esc(p.name), {
+      const thumb = imagesFor(p)[0];
+      const tip = thumb ? `<img class="tip-photo" alt="" src="${esc(thumb.src)}">${esc(p.name)}` : esc(p.name);
+      marker.bindTooltip(tip, {
         direction: 'top',
         offset: [0, p.category === 'hub' ? -25 : -31],
         opacity: 1,
         className: 'trip-tooltip'
       });
+      marker.on('mouseover', () => highlightCard(p.id));
+      marker.on('mouseout', () => highlightCard(dom.placeDetailPanel.dataset.placeId));
       marker.on('click', () => {
         if (ui.addMode) return;
         if (isMobile()) showSheet(p.id);
@@ -902,7 +828,6 @@
         if (state.routeGenerated) {
           rebuildRoutePlan(true);
           customRouteRequestId += 1;
-          customRoadSegments = new Map();
           customRouteStatus = 'loading';
           renderCustomRoute();
           updateTripBar();
@@ -990,6 +915,9 @@
       map.removeLayer(routeLayer);
       routeLayer = null;
     }
+    dom.routeLegend.querySelector('.legend-title').textContent = ui.showRoutes ? '建议路线' : '我的行程';
+    dom.routeLegendRows.hidden = !ui.showRoutes;
+    dom.routeLegend.hidden = !ui.showRoutes && !state.routeGenerated;
     if (!ui.showRoutes) {
       return;
     }
@@ -1090,31 +1018,13 @@
     plannedOvernights = plan.overnights || [];
     return plan;
   }
-  function summarizePath(path) {
-    let km = 0;
-    let minutes = 0;
-    let matchedLegs = 0;
-    for (let i = 1; i < path.length; i += 1) {
-      const segment = customRoadSegments.get(roadSegmentKey(path[i - 1], path[i]));
-      const leg = segment?.distanceKm ?? roughRoadKm(path[i - 1], path[i]);
-      km += leg;
-      minutes += segment?.durationMin ?? (leg / 50 * 60 + (leg > 3 ? 6 : 0));
-      if (segment?.source === 'road-network') matchedLegs += 1;
-    }
+  function summarizePath() {
     return {
-      km: customRouteStatus === 'ready' || matchedLegs ? Math.round(km) : Math.round(km / 10) * 10,
-      hours: Math.round(minutes / 60 * 2) / 2,
-      matchedLegs,
-      totalLegs: Math.max(path.length - 1, 0)
+      km: timeline.km,
+      hours: Math.round(timeline.minutes / 6) / 10,
+      matchedLegs: timeline.legs.filter(leg => leg.source === 'road-network').length,
+      totalLegs: timeline.legs.length
     };
-  }
-
-  function optimizeItineraryOrder(selectedIds, startId, endId) {
-    const plan = buildRoutePlan(selectedIds, startId, endId, false);
-    plannedRoutePath = plan.path;
-    plannedRouteGroups = plan.groups;
-    plannedOvernights = plan.overnights || [];
-    return plan.orderedIds.length ? plan.orderedIds : selectedIds.slice();
   }
 
   function hideDefaultRoutesForCustom() {
@@ -1156,6 +1066,7 @@
     if (customRoadSegments.has(key)) return customRoadSegments.get(key);
     if (navigator.onLine === false || typeof fetch !== 'function') return null;
     const controller = new AbortController();
+    pendingRoads.add(controller);
     const timer = setTimeout(() => controller.abort(), 12000);
     try {
       const coords = `${a.lng},${a.lat};${b.lng},${b.lat}`;
@@ -1175,60 +1086,28 @@
         durationMin: Number(route.duration) / 60,
         source: 'road-network'
       };
-      if (segment.coords.length < 2 || !Number.isFinite(segment.distanceKm)) throw new Error('invalid route geometry');
+      if (segment.coords.length < 2 || !Number.isFinite(segment.durationMin) || !Number.isFinite(segment.distanceKm)) throw new Error('invalid route geometry');
+      if (controller.signal.aborted) return null;
+      segment.time = Date.now();
       customRoadSegments.set(key, segment);
+      if (customRoadSegments.size > 120) customRoadSegments.delete(customRoadSegments.keys().next().value);
       return segment;
     } catch (err) {
       return null;
     } finally {
       clearTimeout(timer);
+      pendingRoads.delete(controller);
     }
   }
 
-  function customDisplayCoords(path) {
-    const display = [];
-    const append = (coords) => {
-      for (const [lat, lng] of coords) {
-        const converted = toMapCoordinates(lat, lng);
-        const previous = display[display.length - 1];
-        if (!previous || Math.abs(previous[0] - converted[0]) > 1e-9 || Math.abs(previous[1] - converted[1]) > 1e-9) {
-          display.push(converted);
-        }
-      }
-    };
-    for (let i = 1; i < path.length; i += 1) {
-      const from = path[i - 1];
-      const to = path[i];
-      const segment = customRoadSegments.get(roadSegmentKey(from, to)) || fallbackRoadSegment(from, to);
-      append(segment.coords);
-    }
-    return display;
+  function customDisplaySegments() {
+    return timeline.legs.filter(leg => !dayFocus || leg.day === dayFocus);
   }
 
-  function customDisplaySegments(path) {
-    const segments = [];
-    let previousDay = 1;
-    for (let i = 1; i < path.length; i += 1) {
-      const from = path[i - 1];
-      const to = path[i];
-      const fromEntry = planEntryFor(from.id);
-      const toEntry = planEntryFor(to.id);
-      const day = toEntry?.day || fromEntry?.day || previousDay;
-      previousDay = day;
-      const segment = customRoadSegments.get(roadSegmentKey(from, to)) || fallbackRoadSegment(from, to);
-      segments.push({
-        day,
-        coords: segment.coords,
-        from,
-        to,
-        source: segment.source
-      });
-    }
-    return segments;
-  }
-
-  async function loadItineraryRoad(path) {
+  async function loadItineraryRoad(path, assign = false) {
     const requestId = ++customRouteRequestId;
+    const initialCenter = map.getCenter(), initialZoom = map.getZoom();
+    for (const task of pendingRoads) task.abort();
     if (!state.routeGenerated || path.length < 2) {
       customRouteStatus = 'fallback';
       renderCustomRoute();
@@ -1238,21 +1117,30 @@
     customRouteStatus = 'loading';
     renderCustomRoute();
     const legs = path.slice(1).map((to, index) => ({ from: path[index], to }));
-    const results = await Promise.all(legs.map(async ({ from, to }) => ({
-      key: roadSegmentKey(from, to),
-      segment: await fetchRoadSegment(from, to)
-    })));
+    let cursor = 0;
+    const worker = async () => {
+      while (cursor < legs.length && requestId === customRouteRequestId) {
+        const { from, to } = legs[cursor++];
+        await fetchRoadSegment(from, to);
+      }
+    };
+    await Promise.all([worker(), worker()]);
     if (requestId !== customRouteRequestId || !state.routeGenerated) return;
-    let matched = 0;
-    for (const result of results) {
-      if (result.segment) matched += 1;
-    }
+    const matched = legs.filter(({ from, to }) => customRoadSegments.has(roadSegmentKey(from, to))).length;
     customRouteStatus = matched === legs.length ? 'ready' : (matched ? 'partial' : 'fallback');
-    updatePlanTimes();
-    saveState();
+    cacheRoads();
+    const canFit = !dayFocus && dom.placeDetailPanel.hidden && map.getZoom() === initialZoom && map.getCenter().equals(initialCenter);
+    if (assign && !dom.itineraryDialog.open) autoAssignItineraryDays();
+    saveState(false);
     renderCustomRoute();
     updateTripBar();
-    if (dom.itineraryDialog.open) renderItineraryDialog();
+    if (matched && canFit) fitPlaces(itineraryPath(), {maxZoom: 10});
+    if (dom.itineraryDialog.open) {
+      if (!dom.itineraryList.contains(document.activeElement)) renderItineraryDialog();
+      else dom.itineraryList.addEventListener('focusout', () => {
+        if (dom.itineraryDialog.open && !dom.itineraryList.contains(document.activeElement)) renderItineraryDialog();
+      }, { once: true });
+    }
     if (customRouteStatus === 'ready') toast('已按公路路网绘制自选路线');
     else if (customRouteStatus === 'partial') toast('部分路段已匹配公路路网，其余保留示意线');
     else toast('在线路网暂不可用，已用直线示意路线');
@@ -1263,6 +1151,9 @@
       map.removeLayer(customRouteLayer);
       customRouteLayer = null;
     }
+    dom.routeLegend.querySelector('.legend-title').textContent = ui.showRoutes ? '建议路线' : '我的行程';
+    dom.routeLegendRows.hidden = !ui.showRoutes;
+    dom.routeLegend.hidden = !ui.showRoutes && !state.routeGenerated;
     dom.customLegend.hidden = true;
     dom.customLegend.classList.remove('is-road');
     if (dom.customLegendLabel) dom.customLegendLabel.textContent = '我的自选路线';
@@ -1273,8 +1164,8 @@
     if (!displaySegments.length) return;
     const dayColors = ['#d64b3d', '#2777b5', '#d78a2d', '#29866b', '#7b57a6', '#ba4c7a', '#3b788f'];
     customRouteLayer = L.layerGroup();
-    const routeLabel = customRouteStatus === 'ready' ? '沿公路路网' : (customRouteStatus === 'loading' ? '正在匹配公路' : '示意回退');
-    if (dom.customLegendLabel) dom.customLegendLabel.textContent = `我的自选路线 · ${routeLabel} · 按天分色`;
+    const routeLabel = customRouteStatus === 'ready' ? '沿公路路网' : (customRouteStatus === 'loading' ? '正在匹配公路' : customRouteStatus === 'partial' ? '部分路段为直线' : '直线估算');
+    dom.customLegendLabel.innerHTML = `${routeLabel}<div class="legend-days">${[...new Set(displaySegments.map(s => s.day))].map(d => `<b style="color:${dayColors[(d - 1) % 7]}">● D${d}</b>`).join('')}</div>`;
     dom.customLegend.classList.toggle('is-road', customRouteStatus === 'ready');
     for (const segment of displaySegments) {
       const coords = segment.coords.map(([lat, lng]) => toMapCoordinates(lat, lng));
@@ -1290,7 +1181,7 @@
         color: dayColors[(segment.day - 1) % dayColors.length],
         weight: 4,
         opacity: 0.96,
-        dashArray: customRouteStatus === 'ready' ? null : '10 7',
+        dashArray: segment.source === 'road-network' ? null : '10 7',
         lineCap: 'round',
         lineJoin: 'round',
         className: `custom-route-line custom-route-day-${segment.day}`
@@ -1326,6 +1217,7 @@
   function updateTripBar() {
     if (!dom.tripBar) return;
     const count = state.itinerary.length;
+    document.querySelector('button[data-mode="plan"]').dataset.count = count || '';
     dom.tripCount.textContent = `${count} 站`;
     dom.tripBar.classList.toggle('has-trip', count > 0);
     dom.tripBar.classList.toggle('route-ready', Boolean(state.routeGenerated && count));
@@ -1333,7 +1225,7 @@
       dom.tripBarHint.textContent = '勾选景点，自动排序并生成路线';
     } else if (state.routeGenerated) {
       const stats = summarizePath(itineraryPath());
-      const routeState = customRouteStatus === 'ready' ? '沿公路' : (customRouteStatus === 'loading' ? '匹配公路中' : '示意回退');
+      const routeState = customRouteStatus === 'ready' ? '沿公路' : (customRouteStatus === 'loading' ? '匹配公路中' : customRouteStatus === 'partial' ? '部分估算' : '直线估算');
       dom.tripBarHint.textContent = `路线已生成 · ${routeState} · 约 ${stats.km} km · 纯驾驶约 ${stats.hours} 小时`;
     } else {
       dom.tripBarHint.textContent = '已选好景点，点开生成路线';
@@ -1341,8 +1233,9 @@
   }
 
   function renderItineraryDialog() {
+    renderSettings();
+    renderVariants();
     const selected = state.itinerary.map(placeById).filter(Boolean);
-    syncItineraryPlanOrder();
     const planByDay = planEntriesByDay();
     const configuredOrder = Array.isArray(APP_CONFIG.endpointOrder) ? APP_CONFIG.endpointOrder : [];
     const configured = configuredOrder.map(placeById).filter((p) => p && !p.hidden);
@@ -1361,9 +1254,10 @@
     dom.itineraryMain.hidden = !has;
     dom.itineraryClear.disabled = !has;
     dom.itineraryGenerate.disabled = !has;
-    dom.itineraryGenerate.textContent = state.routeGenerated ? '重新优化顺序' : '生成推荐路线';
+    dom.itineraryGenerate.textContent = state.routeGenerated ? '优化每日顺序' : '生成推荐路线';
     if (dom.itineraryAutoPlan) dom.itineraryAutoPlan.disabled = !has;
     if (!has) {
+      renderDayTabs([]);
       dom.itineraryList.innerHTML = '';
       dom.itinerarySummary.hidden = true;
       dom.itineraryRouteLine.textContent = '';
@@ -1372,6 +1266,7 @@
     }
     let sequence = 0;
     const days = [...planByDay.keys()].sort((a, b) => a - b);
+    renderDayTabs(days);
     const dayHtml = days.map((day) => {
       const entries = planByDay.get(day) || [];
       const metrics = dayMetrics(day, entries);
@@ -1384,12 +1279,13 @@
         sequence += 1;
         return `<div class="itinerary-item" draggable="true" data-place-id="${esc(p.id)}" data-day-id="${day}">
           <span class="itin-num" style="--cat-color:${meta.color}">${index + 1}</span>
-          <span class="itin-main"><strong>${esc(p.name)}</strong><small>${esc(areaLabel(p.area))} · ${meta.label} · ${p.category === 'hub' ? `交通节点 · ${esc(p.stay || '抵达 / 离开')}` : `◷ 建议游玩 ${esc(p.stay || '视现场安排')}`}</small>
+          <span class="itin-main"><button type="button" class="visit-name" data-visit="${esc(p.id)}">${esc(p.name)} ↗</button><small>${esc(areaLabel(p.area))} · ${meta.label} · ${p.category === 'hub' ? `交通节点 · ${esc(p.stay || '抵达 / 离开')}` : `◷ 建议游玩 ${esc(p.stay || '视现场安排')}`}</small>
             <span class="itin-controls">
-              <label>开始 <input type="time" data-time-id="${esc(p.id)}" value="${esc(entry.startTime)}"></label>
-              <label>停留 <input type="number" min="15" max="1440" step="15" data-stay-id="${esc(p.id)}" value="${entry.stayMin}"> 分钟</label>
+              <label>开始 <input type="time" data-time-id="${esc(p.id)}" value="${esc(entry.startTime)}" class="${entry.locked ? 'fixed' : ''}"></label>
+              <label>停留 <input type="number" min="15" max="1440" step="1" data-stay-id="${esc(p.id)}" value="${entry.stayMin}"> 分钟</label>
               <label class="itin-day-control">第 <select data-day-id-select="${esc(p.id)}">${Array.from({ length: Math.max(parseTripDays(), day) }, (_, i) => `<option value="${i + 1}" ${i + 1 === day ? 'selected' : ''}>${i + 1}</option>`).join('')}</select> 天</label>
-              <label class="itin-note-control"><input type="text" maxlength="120" data-note-id="${esc(p.id)}" value="${esc(entry.note)}" placeholder="当天备注"></label>
+              <label class="itin-note-control"><input type="text" maxlength="120" data-note-id="${esc(p.id)}" value="${esc(entry.note)}" placeholder="添加备注" aria-label="当天备注"></label>
+              ${entry.locked || entry.fixedDay ? `<button type="button" data-unlock="${esc(p.id)}" class="text-btn">${entry.locked ? '时间' : ''}${entry.fixedDay ? '日期' : ''}已锁定 · 解锁</button>` : ''}
             </span>
           </span>
           <span class="itin-actions">
@@ -1401,13 +1297,14 @@
       }).join('');
       const overnight = entries.map((entry) => placeById(entry.placeId)).reverse().find((place) => place?.overnightRecommended);
       return `<section class="itinerary-day" data-day-drop="${day}">
-        <div class="itinerary-day-head"><div><strong style="--day-color:${dayColor}">第 ${day} 天</strong><small>${metrics.startTime}–${metrics.endTime} · ${entries.length} 站</small></div><span class="day-stats">${metrics.distanceKm} km · 驾车 ${formatDuration(metrics.travelMin)} · 游玩 ${formatDuration(metrics.stayMin)}</span></div>
-        <div class="day-capacity ${metrics.over ? 'is-over' : ''}"><span>总计 ${formatDuration(metrics.totalMin)} / 可用 ${formatDuration(metrics.availableMin)}</span>${metrics.over ? '<b>超出当天可用时间</b>' : '<b>时间可行</b>'}</div>
+        <div class="itinerary-day-head"><div><strong style="--day-color:${dayColor}">第 ${day} 天 ${dateFor(day)}</strong><small>${metrics.startTime}–${metrics.endTime} · ${entries.length} 站</small></div><span class="day-stats">${metrics.distanceKm} km · 驾车 ${formatDuration(metrics.travelMin)} · 游玩 ${formatDuration(metrics.stayMin)}</span></div>
+        <div class="day-capacity ${metrics.over ? 'is-over' : ''}"><span>总计 ${formatDuration(metrics.totalMin)} / 可用 ${formatDuration(metrics.availableMin)}</span>${metrics.conflict ? '<b>时间冲突</b>' : metrics.over ? '<b>超时或跨日</b>' : '<b>时间可行</b>'}</div>
         <div class="itinerary-day-items">${items}</div>
         ${overnight ? `<div class="day-overnight"><span>⌂</span><div><strong>建议在 ${esc(overnight.name)} 附近住宿</strong><small>${esc(overnight.overnightNote || '减少当天往返，方便第二天继续行程。')}</small></div></div>` : ''}
       </section>`;
     }).join('');
     dom.itineraryList.innerHTML = dayHtml;
+    applyDayFocus();
     if (state.routeGenerated) {
       const path = itineraryPath();
       const stats = summarizePath(path);
@@ -1442,7 +1339,10 @@
   function openItineraryDialog() {
     closeOtherDialogs(dom.itineraryDialog);
     renderItineraryDialog();
-    dom.itineraryDialog.showModal();
+    if (ui.sidebarCollapsed) setSidebarCollapsed(false);
+    closePlaceDetail();
+    if (!dom.itineraryDialog.open) dom.itineraryDialog.show();
+    setMode('plan');
   }
 
   function toggleItinerary(id) {
@@ -1452,33 +1352,30 @@
       toast('请先恢复显示这个地点，再加入我的行程');
       return;
     }
-    const index = state.itinerary.indexOf(id);
-    if (index >= 0) state.itinerary.splice(index, 1);
-    else state.itinerary.push(id);
-    state.itineraryPlan = state.itineraryPlan.filter((entry) => entry.placeId !== id);
-    if (index < 0) {
-      state.itineraryPlan.push(itineraryPlanEntry(id, state.itinerary.length - 1, new Map(state.places.map((place) => [place.id, place]))));
+    const entry = planEntryFor(id);
+    if (entry) state.itineraryPlan = state.itineraryPlan.filter(item => item !== entry);
+    else {
+      const next = itineraryPlanEntry(id, state.itineraryPlan.length, new Map(state.places.map(p => [p.id, p])));
+      next.day = state.itineraryPlan.at(-1)?.day || 1;
+      state.itineraryPlan.push(next);
     }
-    syncItineraryPlanOrder();
+    if (!state.itinerary.length) ui.selectedOnly = false;
     if (state.routeGenerated && !state.itinerary.length) {
       state.routeGenerated = false;
       plannedRoutePath = null;
       plannedRouteGroups = [];
       plannedOvernights = [];
       customRouteRequestId += 1;
-      customRoadSegments = new Map();
       customRouteStatus = 'idle';
       restoreDefaultRoutesIfAutoHidden();
     } else if (state.routeGenerated) {
       rebuildRoutePlan(true);
     }
     saveState();
-    renderList(getVisiblePlaces());
+    renderAll();
     refreshToggleButtons();
     updateTripBar();
     if (dom.itineraryDialog.open) renderItineraryDialog();
-    if (state.routeGenerated) renderMarkers(getVisiblePlaces());
-    renderCustomRoute();
     if (state.routeGenerated) loadItineraryRoad(itineraryPath());
   }
 
@@ -1491,9 +1388,9 @@
       if (state.tripEnd === id) state.tripEnd = '';
     }
     if (p.hidden && state.itinerary.includes(id)) {
-      state.itinerary = state.itinerary.filter((item) => item !== id);
       state.itineraryPlan = state.itineraryPlan.filter((entry) => entry.placeId !== id);
       if (!state.itinerary.length) {
+        ui.selectedOnly = false;
         state.routeGenerated = false;
         plannedRoutePath = null;
         plannedRouteGroups = [];
@@ -1505,7 +1402,6 @@
     if (state.routeGenerated) {
       rebuildRoutePlan(true);
       customRouteRequestId += 1;
-      customRoadSegments = new Map();
       customRouteStatus = 'loading';
     }
     saveState();
@@ -1522,13 +1418,19 @@
       toast('先选中至少一个想去的地点');
       return;
     }
-    state.itinerary = optimizeItineraryOrder(state.itinerary, state.tripStart, state.tripEnd);
-    syncItineraryPlanOrder();
-    autoAssignItineraryDays();
+    const first = !state.routeGenerated;
+    const entries = new Map(state.itineraryPlan.map(e => [e.placeId, e]));
+    const optimized = buildRoutePlan(state.itinerary, state.tripStart, state.tripEnd, false).orderedIds;
+    if (first && !state.itineraryPlan.some(e => e.fixedDay)) {
+      state.itineraryPlan = optimized.map(id => entries.get(id));
+      autoAssignItineraryDays();
+    } else {
+      // Optimize within each day. Keep explicit day assignments intact.
+      state.itineraryPlan.sort((a, b) => a.day - b.day || optimized.indexOf(a.placeId) - optimized.indexOf(b.placeId));
+    }
     state.routeGenerated = true;
     rebuildRoutePlan(true);
     customRouteRequestId += 1;
-    customRoadSegments = new Map();
     customRouteStatus = 'loading';
     hideDefaultRoutesForCustom();
     // Keep the map focused on the chosen stops after generation.
@@ -1541,26 +1443,27 @@
     dom.searchInput.value = '';
     saveState();
     dom.itineraryDialog.close();
+    setMode('explore');
+    closePlaceDetail();
     renderAll({ fit: false });
     renderCustomRoute();
     updateTripBar();
     const path = itineraryPath();
     if (path.length) fitPlaces(path, { maxZoom: 10 });
-    loadItineraryRoad(path);
+    loadItineraryRoad(path, first && !state.itineraryPlan.some(e => e.fixedDay));
     toast(`已优化为 ${state.itinerary.length} 站，正在匹配沿公路路线`);
   }
 
   function clearItinerary() {
     if (!state.itinerary.length) return;
     if (!window.confirm('确定清空自选行程吗？只会清空行程勾选，不会删除地点。')) return;
-    state.itinerary = [];
     state.itineraryPlan = [];
+    ui.selectedOnly = false;
     state.routeGenerated = false;
     plannedRoutePath = null;
     plannedRouteGroups = [];
     plannedOvernights = [];
     customRouteRequestId += 1;
-    customRoadSegments = new Map();
     customRouteStatus = 'idle';
     restoreDefaultRoutesIfAutoHidden();
     saveState();
@@ -1570,50 +1473,49 @@
     if (dom.itineraryDialog.open) renderItineraryDialog();
   }
 
-  function moveItineraryItem(id, delta) {
-    const index = state.itinerary.indexOf(id);
-    const target = index + delta;
-    if (index < 0 || target < 0 || target >= state.itinerary.length) return;
-    [state.itinerary[index], state.itinerary[target]] = [state.itinerary[target], state.itinerary[index]];
-    syncItineraryPlanOrder();
-    if (state.routeGenerated) rebuildRoutePlan(true);
+  function commitOrder() {
     saveState();
     renderItineraryDialog();
-    updateTripBar();
-    if (state.routeGenerated) {
-      customRouteRequestId += 1;
-      customRoadSegments = new Map();
-      customRouteStatus = 'loading';
-      renderMarkers(getVisiblePlaces());
-      renderCustomRoute();
-      loadItineraryRoad(itineraryPath());
-    }
+    renderAll();
+    if (state.routeGenerated) loadItineraryRoad(itineraryPath());
   }
 
-  function moveItineraryItemToDay(id, day) {
+  function moveItineraryItem(id, delta) {
+    const i = state.itinerary.indexOf(id);
+    const j = i + delta;
+    const list = state.itineraryPlan;
+    if (i < 0 || !list[j]) return;
+    const a = list[i], b = list[j];
+    if (a.day !== b.day) {
+      [a.day, b.day] = [b.day, a.day];
+      a.fixedDay = b.fixedDay = true;
+    }
+    [list[i], list[j]] = [b, a];
+    commitOrder();
+  }
+
+  function moveItineraryItemToDay(id, day, beforeId = '') {
     const entry = planEntryFor(id);
-    const targetDay = Math.max(1, Math.round(Number(day) || 1));
-    if (!entry || entry.day === targetDay) return;
-    entry.day = targetDay;
-    const entries = state.itineraryPlan.filter((item) => item.day === targetDay && item.placeId !== id);
-    entry.order = entries.length;
-    const ordered = state.itineraryPlan.slice().sort((a, b) => a.day - b.day || a.order - b.order);
-    state.itinerary = ordered.map((item) => item.placeId);
-    syncItineraryPlanOrder();
-    updatePlanTimes();
-    if (state.routeGenerated) rebuildRoutePlan(true);
-    saveState();
-    renderItineraryDialog();
-    renderCustomRoute();
-    updateTripBar();
+    if (!entry || id === beforeId) return;
+    entry.day = Math.min(parseTripDays(), Math.max(1, Math.round(Number(day) || 1)));
+    entry.fixedDay = true;
+    const list = state.itineraryPlan.filter(item => item !== entry);
+    const next = list.findIndex(e => e.day > entry.day || (e.day === entry.day && e.placeId === beforeId));
+    list.splice(next < 0 ? list.length : next, 0, entry);
+    state.itineraryPlan = list;
+    commitOrder();
   }
 
   function updateItineraryField(id, field, value) {
     const entry = planEntryFor(id);
     if (!entry) return;
-    if (field === 'stayMin') entry.stayMin = Math.max(15, Math.min(1440, Math.round(Number(value) || plannerDefaultStay(placeById(id)))));
-    else if (field === 'startTime') entry.startTime = minutesToTime(timeToMinutes(value, timeToMinutes(plannerDayStart())));
-    else entry[field] = String(value || '').trim().slice(0, 240);
+    if (field === 'stayMin') {
+      entry.manualStay = Boolean(value);
+      entry.stayMin = Math.max(15, Math.min(1440, Math.round(Number(value) || plannerDefaultStay(placeById(id)))));
+    } else if (field === 'startTime') {
+      entry.locked = Boolean(value);
+      if (entry.locked) entry.startTime = minutesToTime(timeToMinutes(value));
+    } else entry.note = String(value || '').trim().slice(0, 240);
     saveState();
     renderItineraryDialog();
     updateTripBar();
@@ -1626,18 +1528,16 @@
 
   function sanitizeTripRefs() {
     const ids = new Set(state.places.map((p) => p.id));
-    state.itinerary = state.itinerary.filter((id) => ids.has(id) && !placeById(id)?.hidden);
     state.itineraryPlan = normalizeItineraryPlan(state.itinerary, state.itineraryPlan, state.places);
-    state.itinerary = state.itineraryPlan.map((entry) => entry.placeId);
     if (state.tripStart && (!ids.has(state.tripStart) || placeById(state.tripStart)?.hidden)) state.tripStart = '';
     if (state.tripEnd && (!ids.has(state.tripEnd) || placeById(state.tripEnd)?.hidden)) state.tripEnd = '';
     if (!state.itinerary.length) {
+      ui.selectedOnly = false;
       state.routeGenerated = false;
       plannedRoutePath = null;
       plannedRouteGroups = [];
       plannedOvernights = [];
       customRouteRequestId += 1;
-      customRoadSegments = new Map();
       customRouteStatus = 'idle';
       restoreDefaultRoutesIfAutoHidden();
     } else if (state.routeGenerated) {
@@ -1648,9 +1548,17 @@
   function fitPlaces(places, options = {}) {
     if (!places.length) return;
     const bounds = L.latLngBounds(places.map((p) => toMapCoordinates(p.lat, p.lng)));
+    if (state.routeGenerated && (places === plannedRoutePath || options.includeRoads)) {
+      for (const leg of customDisplaySegments()) {
+        for (const [lat, lng] of leg.coords) bounds.extend(toMapCoordinates(lat, lng));
+      }
+    }
+    map.invalidateSize({ pan: false });
+    const short = map.getSize().y < 260;
     map.fitBounds(bounds, {
-      paddingTopLeft: options.paddingTopLeft || [38, 56],
-      paddingBottomRight: options.paddingBottomRight || [34, 72],
+      animate: false,
+      paddingTopLeft: options.paddingTopLeft || (short ? [25, 38] : [48, 78]),
+      paddingBottomRight: options.paddingBottomRight || (short ? [24, 26] : [50, 60]),
       maxZoom: options.maxZoom ?? 12
     });
   }
@@ -1670,6 +1578,7 @@
   }
 
   function fitVisible() {
+    if (ui.selectedOnly && state.routeGenerated) return fitPlaces(itineraryPath());
     const visible = getVisiblePlaces().filter((p) => !p.hidden);
     if (!visible.length) {
       toast('当前筛选下没有地点');
@@ -1684,16 +1593,16 @@
       toast('这个地点已隐藏，先点击右侧的恢复按钮');
       return;
     }
+    if (!place) return;
     const marker = markerMap.get(id);
-    if (!marker) return;
-    const latlng = marker.getLatLng();
+    const latlng = marker?.getLatLng() || L.latLng(...toMapCoordinates(place.lat, place.lng));
     const targetZoom = Math.max(map.getZoom(), ui.base === 'art' ? 8.75 : 14);
     if (isMobile()) {
       map.setView(latlng, targetZoom, { animate: true, duration: 0.45 });
       showSheet(id);
       return;
     }
-    map.setView(latlng, targetZoom, { animate: true, duration: 0.45 });
+    map.setView(latlng, targetZoom, { animate: false });
     openPlaceDetail(id);
   }
 
@@ -1725,10 +1634,17 @@
     // shared content styles and integrations continue to work.
     dom.placeDetailPanel.classList.add('leaflet-popup');
     dom.placeDetailContent.classList.add('leaflet-popup-content');
+    dom.placeDetailContent.scrollTop = 0;
+    const ll = L.latLng(...toMapCoordinates(place.lat, place.lng));
+    const w = map.getSize().x - dom.placeDetailPanel.offsetWidth - 16;
+    map.panTo(map.containerPointToLatLng(map.latLngToContainerPoint(ll)
+      .add([(map.getSize().x - w) / 2, 0])), { animate: false });
+    highlightCard(id);
   }
 
   function closePlaceDetail() {
     if (!dom.placeDetailPanel) return;
+    highlightCard(null);
     dom.placeDetailPanel.hidden = true;
     dom.placeDetailPanel.removeAttribute('data-place-id');
     dom.placeDetailPanel.classList.remove('leaflet-popup');
@@ -1739,6 +1655,8 @@
   function setSidebarCollapsed(collapsed) {
     if (isMobile()) return;
     ui.sidebarCollapsed = Boolean(collapsed);
+    if (collapsed && dom.itineraryDialog.open) dom.itineraryDialog.close();
+    setMode(collapsed ? 'preview' : 'explore');
     dom.workspace.classList.toggle('sidebar-collapsed', ui.sidebarCollapsed);
     dom.btnSidebarToggle.textContent = ui.sidebarCollapsed ? '›' : '‹';
     dom.btnSidebarToggle.setAttribute('aria-expanded', String(!ui.sidebarCollapsed));
@@ -1864,7 +1782,7 @@
     if (!dom.geocoderResults) return;
     dom.geocoderResults.innerHTML = geocoderResults.map((result, index) => `<div class="geocoder-result">
       <div class="geocoder-result-main"><strong>${esc(result.name)}</strong><small>${esc(result.displayName)} · ${result.lat.toFixed(5)}, ${result.lng.toFixed(5)}</small></div>
-      <div class="geocoder-result-actions"><button type="button" class="btn btn-small btn-ghost" data-geocoder-fill="${index}">填入</button><button type="button" class="btn btn-small btn-primary" data-geocoder-add="${index}">直接加入</button></div>
+      <div class="geocoder-result-actions"><button type="button" class="btn btn-small btn-ghost" data-geocoder-fill="${index}">填入</button><button type="button" class="btn btn-small btn-primary" data-geocoder-add="${index}">新增独立地点</button></div>
     </div>`).join('');
     if (!geocoderResults.length) return;
     geocoderLayer = L.layerGroup();
@@ -1925,6 +1843,7 @@
 
   function applyGeocoderResult(result, direct = false) {
     if (!result) return;
+    if (direct && dom.editId.value) openEditor(null, { lat: result.lat, lng: result.lng });
     dom.fGeoQuery.value = result.query;
     dom.fName.value = result.name;
     dom.fLat.value = result.lat;
@@ -2013,7 +1932,7 @@
       dom.fGeocodedAt.value = '';
       dom.editDelete.hidden = true;
     }
-    dom.editDialog.showModal();
+    if (!dom.editDialog.open) dom.editDialog.showModal();
     setTimeout(() => dom.fName.focus(), 30);
   }
 
@@ -2034,7 +1953,7 @@
       dom.fName.focus();
       return;
     }
-    if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) {
+    if (!dom.fLat.value.trim() || !dom.fLng.value.trim() || !Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) {
       showEditError('请填写有效的纬度（-90～90）和经度（-180～180）。');
       return;
     }
@@ -2064,6 +1983,11 @@
     let targetId = id;
     const existing = id ? state.places.find((p) => p.id === id) : null;
     if (existing) {
+      if (existing.stay !== payload.stay) {
+        for (const key of ['stayMin', 'stayMax', 'recommendedStay']) delete existing[key];
+        const entry = planEntryFor(id);
+        if (entry && !entry.manualStay) entry.stayMin = plannerDefaultStay(payload);
+      }
       Object.assign(existing, payload);
     } else {
       targetId = newId('custom');
@@ -2075,11 +1999,11 @@
     if (state.routeGenerated) {
       rebuildRoutePlan(true);
       customRouteRequestId += 1;
-      customRoadSegments = new Map();
       customRouteStatus = 'loading';
       renderCustomRoute();
       loadItineraryRoad(itineraryPath());
     }
+    if (!getVisiblePlaces().some(place => place.id === targetId)) resetFilters();
     toast(existing ? '地点已更新并保存' : '新地点已添加并保存');
     setTimeout(() => focusPlace(targetId), 100);
   }
@@ -2107,7 +2031,6 @@
   function resetMap() {
     if (!window.confirm('确定恢复为初始地图吗？你后来添加、移动或修改的地点会从本机清除。建议先导出 JSON 备份。')) return;
     state.places = cloneInitial();
-    state.itinerary = [];
     state.itineraryPlan = [];
     state.tripStart = defaultEndpoint(DEFAULT_START);
     state.tripEnd = defaultEndpoint(DEFAULT_END);
@@ -2116,10 +2039,10 @@
     plannedRouteGroups = [];
     plannedOvernights = [];
     customRouteRequestId += 1;
-    customRoadSegments = new Map();
     customRouteStatus = 'idle';
     restoreDefaultRoutesIfAutoHidden();
-    try { localStorage.removeItem(STORAGE_KEY); } catch {}
+    state.settings = {};
+    saveState();
     ui.area = '全部';
     ui.categories = new Set(Object.keys(CATEGORY));
     ui.search = '';
@@ -2166,7 +2089,8 @@
   function exportPayload() {
     return {
       app: APP_CONFIG.id || 'trip-map',
-      version: 1,
+      version: 2,
+      settings: state.settings,
       exportedAt: new Date().toISOString(),
       trip: TRIP,
       places: state.places,
@@ -2290,6 +2214,8 @@ ${wpts}
   }
 
   function exportAs(kind) {
+    if (kind === 'html') return exportMap();
+    if (kind === 'print') return printPlan();
     const stamp = APP_CONFIG.id || 'trip-map';
     try {
       if (kind === 'json') downloadFile(`${stamp}-backup.json`, 'application/json;charset=utf-8', JSON.stringify(exportPayload(), null, 2));
@@ -2422,6 +2348,7 @@ ${wpts}
       const obj = JSON.parse(text.replace(/^\uFEFF/, '').trim());
       if (!obj || Array.isArray(obj) || !Array.isArray(obj.places)) return null;
       return {
+        settings: obj.settings,
         itinerary: Array.isArray(obj.itinerary) ? obj.itinerary : [],
         itineraryPlan: Array.isArray(obj.itineraryPlan) ? obj.itineraryPlan : [],
         tripStart: typeof obj.tripStart === 'string' ? obj.tripStart : '',
@@ -2455,13 +2382,12 @@ ${wpts}
         state.places = normalized;
         if (meta) {
           const ids = new Set(state.places.map((p) => p.id));
+          state.settings = settingsFrom(meta.settings);
           state.itineraryPlan = normalizeItineraryPlan(meta.itinerary, meta.itineraryPlan, state.places);
-          state.itinerary = state.itineraryPlan.map((entry) => entry.placeId);
           state.tripStart = meta.tripStart && ids.has(meta.tripStart) ? meta.tripStart : '';
           state.tripEnd = meta.tripEnd && ids.has(meta.tripEnd) ? meta.tripEnd : '';
           state.routeGenerated = meta.routeGenerated && state.itinerary.length > 0;
         } else {
-          state.itinerary = [];
           state.itineraryPlan = [];
           state.tripStart = '';
           state.tripEnd = '';
@@ -2470,7 +2396,6 @@ ${wpts}
       }
       else state.places.push(...normalized);
       customRouteRequestId += 1;
-      customRoadSegments = new Map();
       customRouteStatus = state.routeGenerated ? 'loading' : 'idle';
       sanitizeTripRefs();
       if (state.routeGenerated && state.itinerary.length) hideDefaultRoutesForCustom();
@@ -2516,13 +2441,7 @@ ${wpts}
     if (dom.tripSubtitle) dom.tripSubtitle.textContent = subtitle;
     if (dom.mapSection) dom.mapSection.setAttribute('aria-label', `${title}互动地图`);
     if (dom.itineraryHint) {
-      const startName = placeById(DEFAULT_START)?.name;
-      const endName = placeById(DEFAULT_END)?.name;
-      dom.itineraryHint.textContent = startName && endName
-        ? (startName === endName
-          ? `默认从“${startName}”出发并返回，起点和终点都可以自行修改。生成路线时，附近地点会合并为路线节点，跨区域会经过必要的换乘或补给点；在线时沿公开路网绘制，断网时保留直线示意。`
-          : `默认起点为“${startName}”，终点为“${endName}”，可以自行修改。生成路线时，附近地点会合并为路线节点，跨区域会经过必要的换乘或补给点；在线时沿公开路网绘制，断网时保留直线示意。`)
-        : '设置起点和终点后点“生成推荐路线”。生成路线时，附近地点会合并为路线节点。在线时按公开路网绘制沿公路路线，断网时保留直线示意。';
+      dom.itineraryHint.textContent = '首次生成会优化顺序并分天。修改时间或日期即可锁定，自动分天保留已锁定的日期。虚线代表直线估算，在线匹配会向路网服务发送坐标。';
     }
     if (dom.routeLegendRows) {
       const legend = Array.isArray(APP_CONFIG.routeLegend) ? APP_CONFIG.routeLegend : [{ style: 'drive', label: '路线' }];
@@ -2552,11 +2471,13 @@ ${wpts}
           const href = safeUrl(item.url || item.href);
           return href ? `<li><a href="${esc(href)}" target="_blank" rel="noopener">${esc(item.label || href)}</a></li>` : '';
         }).join('')}</ul></section>` : '';
-      dom.helpContent.innerHTML += sources + fallback;
+      dom.helpContent.innerHTML = `<section class="help-section"><h3>旅行地图 2.0</h3><p>在探索页点 ＋ 选点，在行程页设置出发日、节奏和起终点。拖动到另一站前调整顺序，点日期标签查看单日路线。手动时间和日期会锁定，点解锁恢复计算。预览可收起侧栏。</p><p>修改保存在本机。在线底图、地址搜索和路线匹配会向相应服务发送地图范围、查询词或坐标。自选路线按驾车估算，虚线为未匹配路段，不包含列车时刻或实时路况。</p></section>` + dom.helpContent.innerHTML + sources + fallback;
       if (dom.helpTitle) dom.helpTitle.textContent = help.title || '这份地图怎么用';
       dom.helpStart.textContent = help.buttonLabel || '开始探索地图';
     }
   }
+
+  /*__ATLAS__*/
 
   function bindEvents() {
     dom.searchInput.addEventListener('input', () => {
@@ -2706,16 +2627,26 @@ ${wpts}
     dom.helpClose.addEventListener('click', () => dom.helpDialog.close());
     dom.helpStart?.addEventListener('click', () => dom.helpDialog.close());
     dom.itineraryClose.addEventListener('click', () => dom.itineraryDialog.close());
-    dom.itineraryBrowse.addEventListener('click', () => dom.itineraryDialog.close());
+    dom.itineraryBrowse.addEventListener('click', () => { resetFilters(); dom.itineraryDialog.close(); });
     dom.itineraryGenerate.addEventListener('click', handleGenerateRoute);
     dom.itineraryAutoPlan.addEventListener('click', () => {
       autoAssignItineraryDays();
       saveState();
+      renderAll();
       renderItineraryDialog();
       toast('已按每天可用时间重新安排行程');
     });
     dom.itineraryClear.addEventListener('click', clearItinerary);
     dom.itineraryList.addEventListener('click', (event) => {
+      const visit = event.target.closest('[data-visit]');
+      if (visit) return focusPlace(visit.dataset.visit);
+      const unlock = event.target.closest('[data-unlock]');
+      if (unlock) {
+        Object.assign(planEntryFor(unlock.dataset.unlock), { locked: false, fixedDay: false });
+        saveState();
+        renderItineraryDialog();
+        return;
+      }
       const move = event.target.closest('[data-move-id]');
       if (move) {
         moveItineraryItem(move.dataset.moveId, Number(move.dataset.move));
@@ -2768,7 +2699,7 @@ ${wpts}
       event.preventDefault();
       day.classList.remove('drag-over');
       const id = event.dataTransfer?.getData('text/plain');
-      if (id) moveItineraryItemToDay(id, day.dataset.dayDrop);
+      if (id) moveItineraryItemToDay(id, day.dataset.dayDrop, event.target.closest('.itinerary-item')?.dataset.placeId);
     });
     dom.tripStart.addEventListener('change', () => {
       state.tripStart = dom.tripStart.value;
@@ -2776,7 +2707,6 @@ ${wpts}
       saveState();
       if (state.routeGenerated) {
         customRouteRequestId += 1;
-        customRoadSegments = new Map();
         customRouteStatus = 'loading';
         renderMarkers(getVisiblePlaces());
         renderCustomRoute();
@@ -2791,7 +2721,6 @@ ${wpts}
       saveState();
       if (state.routeGenerated) {
         customRouteRequestId += 1;
-        customRoadSegments = new Map();
         customRouteStatus = 'loading';
         renderMarkers(getVisiblePlaces());
         renderCustomRoute();
@@ -2800,13 +2729,14 @@ ${wpts}
       renderItineraryDialog();
       updateTripBar();
     });
-    for (const dialog of document.querySelectorAll('dialog')) {
+    for (const dialog of document.querySelectorAll('dialog:not(#itineraryDialog)')) {
       dialog.addEventListener('click', (event) => {
         if (event.target === dialog) dialog.close();
       });
     }
     document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape' && !document.querySelector('dialog[open]')) {
+      if (event.key === 'Escape' && !document.querySelector('dialog:modal')) {
+        if (dom.itineraryDialog.open && dom.placeDetailPanel.hidden && dom.mobileSheet.hidden) dom.itineraryDialog.close();
         if (ui.addMode) exitAddMode();
         map.closePopup();
         closePlaceDetail();
@@ -2816,6 +2746,7 @@ ${wpts}
   }
 
   function init() {
+    originalHtml = '<!doctype html>\n' + document.documentElement.outerHTML;
     const ids = [
       'map', 'workspace', 'searchInput', 'clearSearch', 'btnAdd', 'btnEditMode', 'editHint', 'areaTabs', 'categoryChips',
       'clearFilters', 'topOnly', 'selectedOnly', 'showHidden', 'hiddenCount', 'resultCount', 'placeList', 'saveStatus', 'btnReset', 'btnArt', 'btnRoad', 'btnSat',
@@ -2833,11 +2764,11 @@ ${wpts}
     ];
     for (const id of ids) dom[id] = $(id);
     dom.btnArt.hidden = !hasOfflineBase();
+    restoreRoads();
     const loaded = loadInitialState();
     state.places = loaded.places;
-    state.itinerary = loaded.itinerary || [];
+    state.settings = settingsFrom(loaded.settings);
     state.itineraryPlan = loaded.itineraryPlan || [];
-    syncItineraryPlanOrder();
     state.tripStart = loaded.tripStart ?? DEFAULT_START;
     state.tripEnd = loaded.tripEnd ?? DEFAULT_END;
     state.routeGenerated = Boolean(loaded.routeGenerated) && state.itinerary.length > 0;
@@ -2846,10 +2777,13 @@ ${wpts}
       routesWereAutoHidden = true;
       ui.showRoutes = false;
     }
+    updatePlanTimes();
+    history.push(state);
     populateSelects();
     renderConfiguredChrome();
     initMap();
     bindEvents();
+    bindAtlas();
     dom.btnRoutes.classList.toggle('active', ui.showRoutes);
     dom.btnRoutes.setAttribute('aria-pressed', String(ui.showRoutes));
     dom.btnArt.classList.toggle('active', ui.base === 'art');
@@ -2865,8 +2799,12 @@ ${wpts}
       fitPlaces(itineraryPath(), { maxZoom: 10 });
       loadItineraryRoad(itineraryPath());
     } else fitCore();
-    setSaveStatus(loaded.restored ? '已载入上次修改 · 修改自动保存在本机' : '修改会自动保存在本机浏览器，不会上传', loaded.restored ? 'ok' : '');
+    setSaveStatus(loaded.restored ? '已载入上次修改 · 修改自动保存在本机' : '本机自动保存 · 在线服务会使用坐标', loaded.restored ? 'ok' : '');
     if (loaded.migrated) saveState();
+    if (snapshot && state.routeGenerated) {
+      ui.selectedOnly = true;
+      renderAll();
+    }
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

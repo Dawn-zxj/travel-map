@@ -16,7 +16,9 @@ Use the area tabs, category chips, priority filter, and search box to narrow the
 2. Open **My itinerary**.
 3. Choose an arrival point and a final point when needed.
 4. Reorder places manually or click **Generate recommended route**.
-5. The planner groups nearby places into route nodes and keeps every selected place in the itinerary list.
+5. The planner keeps individual visits and intermediate waypoints in the same route used for the map and daily totals. Set a time or day to lock it. Re-optimizing changes the order within days. Auto-plan can move visits without a fixed day. Day tabs focus the map. On mobile, tap or drag the panel handle to change its height.
+
+Use the comparison panel to save named alternatives in this browser. They reference the current places. Undo and redo apply to this session only. Share HTML exports all places, including hidden places, the active itinerary, notes and matched roads. Check for private details before sharing. Other saved plans are excluded. Print the daily itinerary to save a PDF. For upgrades, export a JSON backup and import it in replacement mode. Check old manual times because earlier files may lack lock metadata.
 
 Use **Auto-plan by day** to split the selected places using the trip package's daily capacity. Each day shows distance, driving time, visit time, expected start and end time, and a warning when the total exceeds the available minutes. Change a start time or visit duration directly in the card. Drag a place to another day, or use its day selector. Road segments use a different color for each day.
 

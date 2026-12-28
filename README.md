@@ -1,9 +1,15 @@
 # 可扩展旅行地图
 
-[English README](README.en.md) · [英文使用指南](docs/user-guide.en.md) · [当前版本 v1.8.2](https://github.com/Dawn-zxj/travel-map/releases/tag/v1.8.2)
+[English README](README.en.md) · [英文使用指南](docs/user-guide.en.md) · [当前版本 v2.0.0](https://github.com/Dawn-zxj/travel-map/releases/tag/v2.0.0)
 
 [![Build map](https://github.com/Dawn-zxj/travel-map/actions/workflows/build.yml/badge.svg)](https://github.com/Dawn-zxj/travel-map/actions/workflows/build.yml)
 [![Latest release](https://badgen.net/github/release/Dawn-zxj/travel-map?label=Latest%20release)](https://github.com/Dawn-zxj/travel-map/releases/latest)
+
+## 2.0 版
+
+用「探索」选择景点，在「行程」中边看地图边调整每天的安排，用「预览」查看完整路线。手机上可以拖动底栏切换面板高度。需要比较多个方案时，打开行程页的「方案比较」，保存每个版本的站数、里程、驾驶时间和需要复核的天数。
+
+[下载西藏地图](https://github.com/Dawn-zxj/travel-map/releases/latest/download/tibet-trip-map-2027.html) · [下载北疆地图](https://github.com/Dawn-zxj/travel-map/releases/latest/download/north-xinjiang.html) · [新版操作指南](docs/使用说明.md)
 
 ## 这份项目可以直接做什么
 
@@ -12,7 +18,7 @@
 - **找景点并比较**：按地区、类型、优先级和关键词筛选，点开右侧详情栏查看图片、看点、路线提示和来源。
 - **做选择**：加入想去的景点，隐藏暂时不考虑的景点，随时只显示当前行程。
 - **排每天的行程**：自动按天安排，编辑开始时间和停留时间，拖动地点跨天，检查每天是否超时。
-- **生成真实路线**：在线时沿公路绘制路线，附近景点可以合并计算，路线可按规划需要重复经过城市。
+- **生成真实路线**：在线时沿公路绘制路线，计算时保留每个停留点，路线可按规划需要重复经过城市。
 - **继续扩展地区**：复制 starter 或西藏示例，用其他地区、起点、终点、日期和景点替换数据包。
 - **让 agent 按统一格式工作**：使用[景点调研与图片资源指引](docs/景点调研与图片资源指引.md)搜集地点和可再发布图片。
 
@@ -90,7 +96,7 @@ node scripts/build.mjs dist/my-trip.html trips/my-trip/trip.json
 
 ## 复刻西藏版的排版、UI 和交互
 
-如果希望让新的地区也拥有西藏示例的页面结构，可以直接复制 `examples/tibet-2027` 作为数据包，再替换其中的旅行内容。页面的可收起侧栏、搜索框、地区和类型筛选、地点卡片、地图图钉、右侧详情栏、我的行程、隐藏地点、路线面板、导入导出和帮助弹窗都由同一套 `src/template.html`、`src/styles.css` 和 `src/app.js` 提供。
+如果希望让新的地区也拥有西藏示例的页面结构，可以直接复制 `examples/tibet-2027` 作为数据包，再替换其中的旅行内容。页面的可收起侧栏、搜索框、地区和类型筛选、地点卡片、地图图钉、右侧详情栏、我的行程、隐藏地点、路线面板、导入导出和帮助弹窗都由 `src/` 的共享模板、样式和交互模块提供。
 
 复制数据包后，通常只需要修改下面几类内容：
 
@@ -164,10 +170,10 @@ pnpm release:zip
 - 自动检查每天的驾车、游玩总时长，并提示超出可用时间的日期
 - 拖动地点跨天安排，按天使用不同颜色绘制路线
 - 在添加地点时搜索景点、城市或地址，并一键填入或加入地图
-- 将相近地点合并为路线计算节点，同时保留每个景点
+- 按地区和距离优化顺序，保留各景点的停留时间、备注与锁定日期
 - 在适合过夜的景点上显示住宿建议，减少景点与固定住宿点之间的往返
 - 在线时绘制沿公路路线，服务不可用时保留直线示意
-- 导入和导出 JSON、GeoJSON、KML、GPX 和 CSV
+- 导入和导出 JSON、GeoJSON、KML、GPX，另可导出 CSV、独立 HTML，或打印行程并另存为 PDF
 - 桌面端和手机端布局
 
 ## 项目结构
@@ -175,6 +181,9 @@ pnpm release:zip
 ```text
 src/
   app.js                 页面交互和状态管理
+  atlas.js / atlas.css   视图切换、日程设置、方案比较与分享
+  schedule.js            逐段时间、里程、分天和冲突检查
+  history.js             会话内的撤销与重做
   route-planner.js       配置驱动的通用路线规划器
   styles.css             页面样式
   template.html          单文件页面模板

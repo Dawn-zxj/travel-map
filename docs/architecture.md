@@ -64,3 +64,6 @@ src/route-planner.js 不包含特定地区名称。它接收地点、选中的�
 - pnpm release:zip 生成可分享的压缩包
 - pnpm release:north-xinjiang 生成北疆示例的 HTML 和 ZIP
 
+## 2.0 数据流
+
+`itineraryPlan` 是唯一可变的站点顺序。兼容字段 `itinerary` 在保存时从它派生。`route-planner.js` 记录每次实际停留在路径中的索引，以区分重复中转。`schedule.js` 将每个路段归入一天，生成日程、时间冲突和地图线段。`history.js` 管理会话撤销。`atlas.js` 由构建脚本嵌入页面闭包，管理工作区、缓存、方案和导出。

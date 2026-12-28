@@ -33,3 +33,5 @@ jobs:
         run: pnpm validate:north-xinjiang
       - name: Build North Xinjiang example
         run: pnpm build:north-xinjiang
+      - name: Check offline itinerary, persistence and sharing
+        run: node tests/v2.test.mjs

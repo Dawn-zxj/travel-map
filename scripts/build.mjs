@@ -23,11 +23,12 @@ const inlineScript = (s) => s.replace(/<\/script/gi, '<\\/script');
 
 const leafletCss = read(path.join(root, 'node_modules/leaflet/dist/leaflet.css'));
 const pluginCss = read(path.join(root, 'node_modules/leaflet.markercluster/dist/MarkerCluster.css'));
-const appCss = read(path.join(sourceDir, 'styles.css'));
+const appCss = ['styles', 'atlas'].map(name => read(path.join(sourceDir, `${name}.css`))).join('\n');
 const leafletJs = stripMap(read(path.join(root, 'node_modules/leaflet/dist/leaflet.js')));
 const pluginJs = stripMap(read(path.join(root, 'node_modules/leaflet.markercluster/dist/leaflet.markercluster.js')));
 const routePlannerJs = read(path.join(sourceDir, 'route-planner.js'));
-const appJs = read(path.join(sourceDir, 'app.js'));
+const appJs = ['schedule', 'history', 'app'].map(name => read(path.join(sourceDir, `${name}.js`))
+  .replace('/*__ATLAS__*/', () => read(path.join(sourceDir, 'atlas.js')))).join('\n');
 const embeddedConfig = { ...tripConfig };
 if (tripConfig.offlineBase && tripConfig.offlineBase.src) {
   const artPath = path.resolve(assetsDir, tripConfig.offlineBase.src);
@@ -60,10 +61,10 @@ function put(token, value) {
 put('/*__LEAFLET_CSS__*/', leafletCss);
 put('/*__PLUGIN_CSS__*/', pluginCss);
 put('/*__APP_CSS__*/', appCss);
-put('/*__APP_CONFIG__*/null', JSON.stringify(embeddedConfig));
-put('/*__TRIP_DATA__*/null', JSON.stringify(places));
-put('/*__ROUTE_DATA__*/null', JSON.stringify(routes));
-put('/*__IMAGE_DATA__*/null', JSON.stringify(embeddedImages));
+put('/*__APP_CONFIG__*/null', JSON.stringify(embeddedConfig).replace(/</g, '\\u003c'));
+put('/*__TRIP_DATA__*/null', JSON.stringify(places).replace(/</g, '\\u003c'));
+put('/*__ROUTE_DATA__*/null', JSON.stringify(routes).replace(/</g, '\\u003c'));
+put('/*__IMAGE_DATA__*/null', JSON.stringify(embeddedImages).replace(/</g, '\\u003c'));
 put('/*__LEAFLET_JS__*/', inlineScript(leafletJs));
 put('/*__PLUGIN_JS__*/', inlineScript(pluginJs));
 put('/*__ROUTE_PLANNER_JS__*/', inlineScript(routePlannerJs));

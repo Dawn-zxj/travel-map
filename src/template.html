@@ -32,16 +32,23 @@
           <p class="header-sub"><span id="tripSubtitle"></span> <span class="header-dot">·</span> <span id="headerCount">0</span> 个地点</p>
         </div>
       </div>
+      <nav class="modes" aria-label="地图工作区">
+        <button data-mode="explore" aria-pressed="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m16 8-2.5 5.5L8 16l2.5-5.5z"/></svg>探索</button>
+        <button data-mode="plan" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M9 6h7a3 3 0 0 1 0 6H8a3 3 0 0 0 0 6h7"/></svg>行程</button>
+        <button data-mode="preview" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg>预览</button>
+      </nav>
       <div class="header-actions">
-        <button type="button" class="hbtn" id="btnImport" title="导入 JSON 备份、GeoJSON、KML 或 GPX">
+        <button class="hbtn history" id="undo" title="撤销上一步" aria-label="撤销">↶</button>
+        <button class="hbtn history" id="redo" title="重做" aria-label="重做">↷</button>
+        <button type="button" class="hbtn" aria-label="导入" id="btnImport" title="导入 JSON 备份、GeoJSON、KML 或 GPX">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
           导入
         </button>
-        <button type="button" class="hbtn" id="btnExport" title="导出 JSON、KML、GeoJSON、GPX 或 CSV">
+        <button type="button" class="hbtn" aria-label="导出" id="btnExport" title="导出 JSON、KML、GeoJSON、GPX 或 CSV">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3m0 0 4 4m-4-4L8 7"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
           导出
         </button>
-        <button type="button" class="hbtn" id="btnHelp" title="使用说明和数据来源">
+        <button type="button" class="hbtn" aria-label="使用说明" id="btnHelp" title="使用说明和数据来源">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.6 2.3c-.8.4-1.2.8-1.2 1.8"/><path d="M12 17h.01"/></svg>
           使用说明
         </button>
@@ -50,26 +57,23 @@
 
     <main class="workspace" id="workspace">
       <aside class="sidebar" aria-label="地点筛选和列表">
+        <button class="grip" aria-label="切换地点面板高度"></button>
         <div class="sidebar-top">
           <div class="search-wrap">
             <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.4"/><path d="m16 16 4.5 4.5"/></svg>
-            <input id="searchInput" type="search" placeholder="搜索景点、公路或关键词…" autocomplete="off" spellcheck="false" aria-label="搜索地点">
+            <input id="searchInput" type="search" placeholder="搜索景点、城市或公路" autocomplete="off" spellcheck="false" aria-label="搜索地点">
             <button id="clearSearch" class="search-clear" type="button" hidden aria-label="清空搜索">×</button>
           </div>
+          <button id="geoLookup" hidden>在线查找此地点 ↗</button>
           <div class="edit-row">
-            <button id="btnAdd" class="btn btn-primary" type="button" aria-pressed="false">＋ 添加地点</button>
-            <button id="btnEditMode" class="btn btn-ghost" type="button" aria-pressed="false">编辑地点</button>
+            <button aria-label="添加地点" id="btnAdd" class="btn btn-primary" type="button" aria-pressed="false">＋ 添加</button>
+            <button aria-label="编辑地点" id="btnEditMode" class="btn btn-ghost" type="button" aria-pressed="false">编辑地点</button>
           </div>
           <div id="editHint" class="edit-hint" hidden>编辑模式：可直接拖动图钉改坐标；点击图钉或列表，在弹窗里修改文字、分类或删除。新增地点时，点「添加地点」后再点地图上的位置。</div>
-          <button type="button" class="trip-bar" id="tripBar" aria-label="打开我的行程并生成路线">
-            <span class="trip-bar-icon" aria-hidden="true">✦</span>
-            <span class="trip-bar-text"><strong>我的行程 <span id="tripCount">0 站</span></strong><small id="tripBarHint">勾选景点，自动排序并生成路线</small></span>
-            <span class="trip-bar-arrow" aria-hidden="true">›</span>
-          </button>
           <div class="filter-block">
             <div class="area-tabs" id="areaTabs" role="tablist" aria-label="按地区筛选"></div>
-            <div class="filter-head"><span>类型</span><button type="button" id="clearFilters" class="text-btn" hidden>清除筛选</button></div>
-            <div class="chips" id="categoryChips" aria-label="按类型筛选"></div>
+            <div class="filter-head"><button id="moreFilters" aria-expanded="false">类型筛选 ⌄</button><button type="button" id="clearFilters" class="text-btn" hidden>清除筛选</button></div>
+            <div hidden class="chips" id="categoryChips" aria-label="按类型筛选"></div>
             <div class="list-meta">
               <span id="resultCount">显示地点</span>
               <span class="list-checks">
@@ -83,14 +87,78 @@
 
         <div class="place-list" id="placeList"></div>
 
+          <button type="button" class="trip-bar" id="tripBar" aria-label="打开我的行程并生成路线">
+            <span class="trip-bar-icon" aria-hidden="true">✦</span>
+            <span class="trip-bar-text"><strong>我的行程 <span id="tripCount">0 站</span></strong><small id="tripBarHint">勾选景点，自动排序并生成路线</small></span>
+            <span class="trip-bar-arrow" aria-hidden="true">›</span>
+          </button>
         <div class="sidebar-foot">
           <span id="saveStatus" class="save-status">准备就绪</span>
           <button id="btnReset" class="text-btn" type="button" title="删除本机修改，恢复内置地点">恢复初始地图</button>
         </div>
       </aside>
 
+  <dialog id="itineraryDialog" class="dialog itinerary-dialog">
+    <div class="dialog-shell"><button class="grip" aria-label="切换行程面板高度"></button>
+      <div class="dialog-head">
+        <div>
+          <div class="eyebrow">MY ROUTE</div>
+          <h2>我的行程</h2>
+        </div>
+        <button type="button" class="icon-btn" id="itineraryClose" aria-label="关闭我的行程">×</button>
+      </div>
+      <div class="dialog-body">
+        <details id="variants">
+          <summary>我的方案</summary>
+          <div class="variant-form"><input id="variantName" placeholder="例如，环线 A" maxlength="40" aria-label="方案名称"><button class="btn btn-ghost" id="variantSave">保存方案</button></div>
+          <p>仅保存在此浏览器。载入后可撤销，地图分享只包含当前方案。</p>
+          <div id="variantList"></div>
+        </details>
+        <div id="itineraryEmpty" class="itinerary-empty">
+          <div class="itinerary-empty-icon" aria-hidden="true">✦</div>
+          <h3>还没有选择景点</h3>
+          <p>在左侧景点卡片的右侧点 <strong>＋</strong>，或在景点详情里点「加入行程」。选好想去的地方后，再回到这里生成路线。</p>
+          <button type="button" id="itineraryBrowse" class="btn btn-primary">去选景点</button>
+        </div>
+        <div id="itineraryMain" hidden>
+          <div class="endpoint-grid">
+            <label class="field">
+              <span>抵达 / 起点</span>
+              <select id="tripStart"></select>
+            </label>
+            <label class="field">
+              <span>返程 / 终点</span>
+              <select id="tripEnd"></select>
+            </label>
+          </div>
+          <p class="field-note" id="itineraryHint">设置起点和终点后点「生成推荐路线」。系统会按区域和道路方向排顺序，附近景点会合并成一个路线节点。景点带“建议周边住宿”标记时，可优先把夜宿安排在景点附近，减少当天往返。在线时按公开路网绘制沿公路路线，断网时保留直线示意。</p>
+          <details id="settings"><summary>日程设置</summary>
+            <div class="settings-grid">
+              <label>出发日期<input id="startDate" type="date"></label>
+              <label>行程天数<input id="tripDays" type="number" min="1" max="365"></label>
+              <label>出发时间<input id="dayStart" type="time"></label>
+              <label>每日可用小时<input id="hours" type="number" min="1" max="24" step="0.5"></label>
+              <label>旅行节奏<select id="pace"><option value="easy">休闲 · 7 小时</option><option value="balanced">均衡 · 9 小时</option><option value="fast">紧凑 · 11 小时</option><option value="custom">自定义</option></select></label>
+            </div>
+          </details>
+          <div class="itinerary-toolbar"><span>拖动排序 · 点击站名定位</span><button type="button" id="itineraryAutoPlan" class="btn btn-ghost btn-small">自动按天安排</button></div>
+          <div id="dayTabs"></div>
+          <div id="itineraryList" class="itinerary-list"></div>
+          <div id="itineraryRouteLine" class="itinerary-route-line"></div>
+          <div id="itinerarySummary" class="itinerary-summary" hidden></div>
+        </div>
+      </div>
+      <div class="dialog-foot">
+        <button type="button" id="itineraryClear" class="btn btn-danger-ghost">清空行程</button>
+        <span class="spacer"></span>
+        <button type="button" id="itineraryGenerate" class="btn btn-route">生成推荐路线</button>
+      </div>
+    </div>
+  </dialog>
       <section class="map-wrap" id="mapSection" aria-label="互动旅行地图">
         <div id="map"></div>
+        <div class="map-compass" aria-hidden="true"><b>N</b><svg viewBox="0 0 34 42"><path fill="#ec8348" d="M17 1 5 35l12-9z"/><path fill="#fff" d="m17 1 12 34-12-9z"/></svg></div>
+        <div id="mapLabels" aria-hidden="true"></div>
 
         <button id="btnSidebarToggle" class="sidebar-toggle" type="button" aria-expanded="true" aria-label="收起侧边栏" title="收起侧边栏">‹</button>
 
@@ -246,6 +314,8 @@
       <div class="dialog-body">
         <p class="dialog-lead">导出的内容包含你后来添加、移动、修改或删除后的全部地点。想保存进度，优先留一份 JSON 备份。</p>
         <div class="export-grid">
+          <button type="button" class="export-card" data-export="html"><strong>分享地图 · HTML</strong><span>包含全部地点、已隐藏地点、行程和备注。发送前请检查私人信息。</span></button>
+          <button type="button" class="export-card" data-export="print"><strong>每日行程 · 打印 / PDF</strong><span>按日期整理站点、时间、备注与驾驶估算</span></button>
           <button type="button" class="export-card" data-export="json">
             <strong>JSON 备份 · 推荐</strong>
             <span>本工具下一次通过「导入」完整恢复，坐标、备注、自选清单和路线设置都保留。</span>
@@ -303,47 +373,7 @@
   </dialog>
 
   <!-- ── 我的行程 / 自选路线 ─────────────────────────── -->
-  <dialog id="itineraryDialog" class="dialog itinerary-dialog">
-    <div class="dialog-shell">
-      <div class="dialog-head">
-        <div>
-          <div class="eyebrow">MY ROUTE</div>
-          <h2>我的行程</h2>
-        </div>
-        <button type="button" class="icon-btn" id="itineraryClose" aria-label="关闭我的行程">×</button>
-      </div>
-      <div class="dialog-body">
-        <div id="itineraryEmpty" class="itinerary-empty">
-          <div class="itinerary-empty-icon" aria-hidden="true">✦</div>
-          <h3>还没有选择景点</h3>
-          <p>在左侧景点卡片的右侧点 <strong>＋</strong>，或在景点详情里点「加入行程」。选好想去的地方后，再回到这里生成路线。</p>
-          <button type="button" id="itineraryBrowse" class="btn btn-primary">去选景点</button>
-        </div>
-        <div id="itineraryMain" hidden>
-          <div class="endpoint-grid">
-            <label class="field">
-              <span>抵达 / 起点</span>
-              <select id="tripStart"></select>
-            </label>
-            <label class="field">
-              <span>返程 / 终点</span>
-              <select id="tripEnd"></select>
-            </label>
-          </div>
-          <p class="field-note" id="itineraryHint">设置起点和终点后点「生成推荐路线」。系统会按区域和道路方向排顺序，附近景点会合并成一个路线节点。景点带“建议周边住宿”标记时，可优先把夜宿安排在景点附近，减少当天往返。在线时按公开路网绘制沿公路路线，断网时保留直线示意。</p>
-          <div class="itinerary-toolbar"><span>拖动地点可跨天安排，时间和停留分钟可直接修改</span><button type="button" id="itineraryAutoPlan" class="btn btn-ghost btn-small">自动按天安排</button></div>
-          <div id="itineraryList" class="itinerary-list"></div>
-          <div id="itineraryRouteLine" class="itinerary-route-line"></div>
-          <div id="itinerarySummary" class="itinerary-summary" hidden></div>
-        </div>
-      </div>
-      <div class="dialog-foot">
-        <button type="button" id="itineraryClear" class="btn btn-danger-ghost">清空行程</button>
-        <span class="spacer"></span>
-        <button type="button" id="itineraryGenerate" class="btn btn-route">生成推荐路线</button>
-      </div>
-    </div>
-  </dialog>
+
 
   <!-- ── 帮助 ────────────────────────────────────────── -->
   <dialog id="helpDialog" class="dialog">
@@ -365,8 +395,10 @@
     </div>
   </dialog>
 
+  <article id="printPlan"></article>
   <noscript>这份互动地图需要启用 JavaScript。</noscript>
 
+  <script id="tripSnapshot" type="application/json">null</script>
   <script>
     window.__APP_CONFIG__ = /*__APP_CONFIG__*/null;
     window.__TRIP_DATA__ = /*__TRIP_DATA__*/null;

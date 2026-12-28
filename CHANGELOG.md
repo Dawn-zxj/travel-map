@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.0.0
+
+- Added Explore, Plan and Preview views, a resizable mobile drawer, localized map labels and a redesigned travel atlas palette.
+- Unified route legs, daily totals and stop order. Added day and time locks, configurable schedules, conflict checks and visit duration ranges.
+- Preserved manual edits during optimization and reload. Fixed cross-day moves, markerless details, empty filters and accidental geocoder replacements.
+- Added local plan comparison, session undo and redo, cached routes, shareable HTML snapshots and printable itineraries.
+- Kept 1.x JSON import support. Back up the previous file before switching paths. Shared HTML includes hidden places and notes.
+
 ## 1.8.2
 
 - Switched the latest release badge to a working SVG endpoint.

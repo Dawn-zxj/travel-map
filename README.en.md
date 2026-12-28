@@ -5,6 +5,10 @@
 [![Build map](https://github.com/Dawn-zxj/travel-map/actions/workflows/build.yml/badge.svg)](https://github.com/Dawn-zxj/travel-map/actions/workflows/build.yml)
 [![Latest release](https://badgen.net/github/release/Dawn-zxj/travel-map?label=Latest%20release)](https://github.com/Dawn-zxj/travel-map/releases/latest)
 
+## Version 2.0
+
+Explore places, plan alongside a live map and preview the route at full width. Compare saved plans by distance, driving time and days needing review. Share an editable HTML copy or print the daily itinerary. See the [user guide](docs/user-guide.en.md) for storage and sharing details.
+
 ## What you can do with it
 
 The project turns an agent's place research, coordinates, images, and transport notes into a map that supports comparison and route planning.
@@ -12,7 +16,7 @@ The project turns an agent's place research, coordinates, images, and transport 
 - **Research and compare places** by area, category, priority, or keyword, then read photos, notes, route hints, and sources in the right-side detail panel.
 - **Make choices** by adding places to the itinerary, hiding places you are not considering, and showing only the current trip.
 - **Plan each day** with automatic day assignment, editable start and visit times, cross-day drag and drop, and daily feasibility warnings.
-- **Generate road routes** through OSRM when online, group nearby places for calculation, and repeat city waypoints when the route needs to return before continuing.
+- **Generate road routes** through OSRM when online, retain each visit during routing, and repeat city waypoints when the route needs to return before continuing.
 - **Reuse the framework** for another region, start point, end point, date range, and place list by copying a data package.
 - **Give agents a consistent research workflow** with the [place research and image guide](docs/research-and-image-guide.en.md).
 
@@ -142,7 +146,7 @@ node scripts/build.mjs dist/other-trip.html path/to/trip.json
 
 Releases follow semantic versioning. Patch releases such as `1.6.1` contain documentation updates, data corrections, UI refinements, and backward-compatible fixes. A new minor version is used for a backward-compatible feature that needs a new capability description. A major version is reserved for breaking changes.
 
-The current release is [v1.8.0](https://github.com/Dawn-zxj/travel-map/releases/tag/v1.8.0). See [CHANGELOG.md](CHANGELOG.md) for release notes.
+The current release is [v2.0.0](https://github.com/Dawn-zxj/travel-map/releases/tag/v2.0.0). See [CHANGELOG.md](CHANGELOG.md) for release notes.
 
 ## Services and licenses
 
